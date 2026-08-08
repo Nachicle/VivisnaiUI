@@ -1,0 +1,58 @@
+## Interface: 120100
+
+## IconTexture: Interface\AddOns\VivisnaiUI\Assets\Icons\AddonIcon.tga
+
+## Title: |cfffb002aVivisnai|r|cFFFFFFFFUI|r
+## Version: v0.1.0-alpha
+## Category: Vivisnai
+
+## Notes: Base components for VivisnaiUI.
+## Notes-deDE: Kernkomponenten für VivisnaiUI.
+## Notes-esES: Componentes base de VivisnaiUI.
+## Notes-esMX: Componentes base de VivisnaiUI.
+## Notes-frFR: Composants de base de VivisnaiUI.
+## Notes-itIT: Componenti base di vivisnaiUI.
+## Notes-ptBR: Componentes básicos do VivisnaiUI.
+## Notes-ruRU: Базовые компоненты VivisnaiUI.
+
+## SavedVariables: VivisnaiUIAccountDB
+## SavedVariablesPerCharacter: VivisnaiUIDB
+## DefaultState: enabled
+
+# Locales
+Locales\Locale.lua
+Locales\enUS.lua
+Locales\esES.lua
+
+# Core files
+Core\Main.lua
+Core\Colors.lua
+Core\Fonts.lua
+Core\Border.lua
+Core\Config.lua
+Core\Profiles.lua
+Core\Anchors.lua
+Core\EditMode.lua
+Core\Media.lua
+
+# Widgets
+Widgets\Containers\Window.lua
+Widgets\Containers\ScrollFrame.lua
+Widgets\Layout\VLayout.lua
+Widgets\Layout\HLayout.lua
+Widgets\Layout\Spacer.lua
+Widgets\Layout\SectionLine.lua
+Widgets\Text\Label.lua
+Widgets\Text\Paragraph.lua
+Widgets\Controls\Button.lua
+Widgets\Controls\ToggleSwitch.lua
+Widgets\Controls\Slider.lua
+Widgets\Controls\Dropdown.lua
+Widgets\Controls\EditBox.lua
+
+
+# Settings (window + tab panels)
+Settings\Settings.lua
+Settings\General.lua
+Settings\Profiles.lua
+Settings\About.lua

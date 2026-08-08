@@ -1,0 +1,27 @@
+## Interface: 120100
+## RequiredDeps: VivisnaiUI
+
+## IconTexture: Interface\AddOns\VivisnaiUI\Assets\Icons\SubmoduleIcon.tga
+
+## Title: |cfffb002aAction bars|r
+## Title-esES: |cfffb002aBarras de acción|r
+
+# Locales
+Locales\enUS.lua
+Locales\esES.lua
+
+# Modules
+ActionBars\ActionBars.lua
+ActionBars\Keybind.lua
+ActionBars\StanceBar.lua
+ActionBars\PetBar.lua
+ActionBars\ExtraButtons.lua
+ActionBars\VehicleExit.lua
+
+# Settings (config panel registered into VivisnaiUI)
+ActionBars\Settings.lua
+ActionBars\StanceBarSettings.lua
+ActionBars\PetBarSettings.lua
+ActionBars\ExtraButtonsSettings.lua
+ActionBars\VehicleExitSettings.lua
+

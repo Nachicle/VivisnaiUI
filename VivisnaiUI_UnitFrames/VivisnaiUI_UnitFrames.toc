@@ -1,0 +1,16 @@
+## Interface: 120100
+## RequiredDeps: VivisnaiUI
+
+## IconTexture: Interface\AddOns\VivisnaiUI\Assets\Icons\SubmoduleIcon.tga
+
+## Title: |cfffb002aUnit frames|r
+## Title-esES: |cfffb002aMarcos de unidad|r
+
+# Locales
+Locales\Locale.lua
+
+# Module
+UnitFrames\UnitFrames.lua
+
+# Settings
+UnitFrames\Settings.lua

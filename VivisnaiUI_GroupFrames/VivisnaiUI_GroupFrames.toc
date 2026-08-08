@@ -1,0 +1,16 @@
+## Interface: 120100
+## RequiredDeps: VivisnaiUI
+
+## IconTexture: Interface\AddOns\VivisnaiUI\Assets\Icons\SubmoduleIcon.tga
+
+## Title: |cfffb002aGroup bars|r
+## Title-esES: |cfffb002aBarras de grupo|r
+
+# Locales
+Locales\Locale.lua
+
+# Module
+GroupFrames\GroupFrames.lua
+
+# Settings
+GroupFrames\Settings.lua

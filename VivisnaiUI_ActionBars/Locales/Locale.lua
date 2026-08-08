@@ -1,0 +1,1 @@
+-- Replaced by enUS.lua and esES.lua

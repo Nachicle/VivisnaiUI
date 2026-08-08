@@ -1,0 +1,15 @@
+package-as: VivisnaiUI
+
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
+
+ignore:
+  - .github
+
+move-folders:
+  VivisnaiUI/VivisnaiUI: VivisnaiUI
+  VivisnaiUI/VivisnaiUI_ActionBars: VivisnaiUI_ActionBars
+  VivisnaiUI/VivisnaiUI_GroupFrames: VivisnaiUI_GroupFrames
+  VivisnaiUI/VivisnaiUI_ResourceBars: VivisnaiUI_ResourceBars
+  VivisnaiUI/VivisnaiUI_UnitFrames: VivisnaiUI_UnitFrames

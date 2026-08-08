@@ -1,0 +1,26 @@
+## Interface: 120100
+## RequiredDeps: VivisnaiUI
+
+## IconTexture: Interface\AddOns\VivisnaiUI\Assets\Icons\SubmoduleIcon.tga
+
+## Title: |cfffb002aResource bars|r
+## Title-esES: |cfffb002aBarras de recurso|r
+
+# Locales
+Locales\enUS.lua
+Locales\esES.lua
+
+# Core (registry, container frame, layout, events, shared widgets)
+Core\Core.lua
+
+# Bars (each registers itself; availability depends on class/spec)
+Bars\Health.lua
+Bars\Power.lua
+Bars\ClassPower.lua
+Bars\Runes.lua
+Bars\Stagger.lua
+Bars\EbonMight.lua
+Bars\Absorb.lua
+
+# Settings
+Core\Settings.lua

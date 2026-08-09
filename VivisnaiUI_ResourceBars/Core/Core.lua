@@ -198,7 +198,7 @@ end
 -- Border + bar widgets
 -- Borders are always black (fixed for a clean, consistent look).
 function RB:ResolveBorderRGB()
-    return Colors.BLACK[1], Colors.BLACK[2], Colors.BLACK[3]
+    return Colors.black[1], Colors.black[2], Colors.black[3]
 end
 
 -- Every bar/pip widget created through the core is tracked here so the shared

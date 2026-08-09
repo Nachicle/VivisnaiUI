@@ -330,11 +330,11 @@ function PB:UpdateButton(b)
     -- invisible).
     local ac = Colors.accent or { 0, 1, 0.6 }
     if isActive then
-        Border:SetColor(b, Colors.BLACK[1], Colors.BLACK[2], Colors.BLACK[3], 1)
+        Border:SetColor(b, Colors.black[1], Colors.black[2], Colors.black[3], 1)
         b.activeWash:SetVertexColor(ac[1], ac[2], ac[3])
         b.activeWash:Show()
     else
-        Border:SetColor(b, Colors.BLACK[1], Colors.BLACK[2], Colors.BLACK[3], 0.45)
+        Border:SetColor(b, Colors.black[1], Colors.black[2], Colors.black[3], 0.45)
         b.activeWash:Hide()
     end
 

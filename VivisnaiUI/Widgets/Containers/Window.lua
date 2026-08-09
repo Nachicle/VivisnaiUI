@@ -35,7 +35,7 @@ function Widgets:CreateWindow(name, title, width, height)
         edgeSize = 16,
         insets = { left = 4, right = 4, top = 4, bottom = 4 },
     })
-    window:SetBackdropColor(unpack(Colors.windowBg))
+    window:SetBackdropColor(unpack(Colors.background))
     window:SetBackdropBorderColor(unpack(Colors.windowBorder))
 
     -- Title bar
@@ -50,7 +50,7 @@ function Widgets:CreateWindow(name, title, width, height)
     titleText:SetFont(Fonts:Bold(), 13, "OUTLINE")
     titleText:SetPoint("LEFT", titleBg, "LEFT", 10, 0)
     titleText:SetText(title or "")
-    titleText:SetTextColor(unpack(Colors.textWhite))
+    titleText:SetTextColor(unpack(Colors.White))
     window.titleText = titleText
 
     -- Title button area (right side of the title bar).
@@ -66,7 +66,7 @@ function Widgets:CreateWindow(name, title, width, height)
     --   opts.size        : square size in px (default 20); used for height
     --   opts.width       : explicit width in px (default = size, i.e. square)
     --   opts.fontSize    : label font size (default 14)
-    --   opts.color       : normal text color (default textWhite)
+    --   opts.color       : normal text color (default White)
     --   opts.hoverColor  : hover text color (default textAccent / theme color)
     --   opts.bgColor     : normal background color (default accentBgBtn)
     --   opts.bgHover     : hover background color (default accentBgHover)
@@ -87,7 +87,7 @@ function Widgets:CreateWindow(name, title, width, height)
             btn:SetPoint("RIGHT", titleBg, "RIGHT", -TITLE_BTN_EDGE, 0)
         end
 
-        local normalColor = opts.color or Colors.textWhite
+        local normalColor = opts.color or Colors.White
         local hoverColor  = opts.hoverColor or Colors.textAccent
         local bgColor     = opts.bgColor or Colors.accentBgBtn
         local bgHover     = opts.bgHover or Colors.accentBgHover

@@ -66,7 +66,7 @@ function Settings:CreateSettingsWindow()
     sidebar:SetBackdrop({
         bgFile = "Interface/BUTTONS/WHITE8X8",
     })
-    sidebar:SetBackdropColor(unpack(Colors.tabBarBg))
+    sidebar:SetBackdropColor(unpack(Colors.background))
 
     window.sidebar = sidebar
 

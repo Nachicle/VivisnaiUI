@@ -45,11 +45,11 @@ function Widgets:CreateToggleSwitch(parent, state, onChanged)
             knob:SetColorTexture(unpack(Colors.accent))
             glow:Show()
         else
-            track:SetBackdropColor(unpack(Colors.controlBg))
-            track:SetBackdropBorderColor(unpack(Colors.tabBorder))
+            track:SetBackdropColor(unpack(Colors.background))
+            track:SetBackdropBorderColor(unpack(Colors.border))
             knob:ClearAllPoints()
             knob:SetPoint("LEFT", track, "LEFT", 3, 0)
-            knob:SetColorTexture(unpack(Colors.sliderThumbOff))
+            knob:SetColorTexture(unpack(Colors.gray))
             glow:Hide()
         end
     end
@@ -85,7 +85,7 @@ function Widgets:CreateToggleSwitch(parent, state, onChanged)
     end)
     track:SetScript("OnLeave", function(self)
         if not self._state then
-            self:SetBackdropBorderColor(unpack(Colors.tabBorder))
+            self:SetBackdropBorderColor(unpack(Colors.border))
         end
     end)
 

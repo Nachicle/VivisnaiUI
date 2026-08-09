@@ -111,7 +111,7 @@ local function CreateOverlay(button)
     local txt = o:CreateFontString(nil, "OVERLAY")
     txt:SetFont(Fonts:Regular(), 11, "OUTLINE")
     txt:SetPoint("CENTER")
-    txt:SetTextColor(unpack(Colors.textWhite))
+    txt:SetTextColor(unpack(Colors.White))
     o.txt = txt
     o.button = button
 
@@ -157,7 +157,7 @@ function ActionBars:KB_GetBanner()
         edgeSize = 14,
         insets = { left = 4, right = 4, top = 4, bottom = 4 },
     })
-    b:SetBackdropColor(unpack(Colors.windowBg))
+    b:SetBackdropColor(unpack(Colors.background))
     b:SetBackdropBorderColor(unpack(Colors.accentBorder))
 
     local title = b:CreateFontString(nil, "OVERLAY")
@@ -171,7 +171,7 @@ function ActionBars:KB_GetBanner()
     hint:SetPoint("TOP", title, "BOTTOM", 0, -4)
     hint:SetWidth(420)
     hint:SetText(L["keybind_mode_hint"])
-    hint:SetTextColor(unpack(Colors.textLight))
+    hint:SetTextColor(unpack(Colors.White))
 
     local done = Widgets:CreateButton(b, L["done"], function()
         ActionBars:ToggleKeybindMode(false)

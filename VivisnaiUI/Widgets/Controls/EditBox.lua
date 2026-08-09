@@ -16,7 +16,7 @@ function Widgets:CreateEditBox(parent, width, placeholder, onEnterPressed)
     eb:SetSize(width, 22)
     eb:SetAutoFocus(false)
     eb:SetFont(Fonts:Regular(), 11, "")
-    eb:SetTextColor(unpack(Colors.textLight))
+    eb:SetTextColor(unpack(Colors.White))
     eb:SetTextInsets(8, 8, 0, 0)
     eb:SetMaxLetters(40)
     eb:SetBackdrop({
@@ -25,8 +25,8 @@ function Widgets:CreateEditBox(parent, width, placeholder, onEnterPressed)
         edgeSize = 6,
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     })
-    eb:SetBackdropColor(unpack(Colors.controlBgDark))
-    eb:SetBackdropBorderColor(unpack(Colors.controlBorder))
+    eb:SetBackdropColor(unpack(Colors.background))
+    eb:SetBackdropBorderColor(unpack(Colors.border))
 
     -- Placeholder text shown when empty and unfocused
     local ph
@@ -34,7 +34,7 @@ function Widgets:CreateEditBox(parent, width, placeholder, onEnterPressed)
         ph = eb:CreateFontString(nil, "OVERLAY")
         ph:SetFont(Fonts:Regular(), 11, "")
         ph:SetPoint("LEFT", eb, "LEFT", 8, 0)
-        ph:SetTextColor(unpack(Colors.textGray))
+        ph:SetTextColor(unpack(Colors.White))
         ph:SetText(placeholder)
     end
     local function UpdatePlaceholder()
@@ -53,7 +53,7 @@ function Widgets:CreateEditBox(parent, width, placeholder, onEnterPressed)
         UpdatePlaceholder()
     end)
     eb:SetScript("OnEditFocusLost", function(self)
-        self:SetBackdropBorderColor(unpack(Colors.controlBorder))
+        self:SetBackdropBorderColor(unpack(Colors.border))
         UpdatePlaceholder()
     end)
     eb:SetScript("OnTextChanged", UpdatePlaceholder)

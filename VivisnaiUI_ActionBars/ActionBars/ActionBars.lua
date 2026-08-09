@@ -24,7 +24,7 @@ local BORDER_DIM_ALPHA = 0.35
 
 -- Action bar borders are always black (fixed for a clean, consistent look).
 function ActionBars:GetBorderRGB()
-    return Colors.BLACK[1], Colors.BLACK[2], Colors.BLACK[3]
+    return Colors.black[1], Colors.black[2], Colors.black[3]
 end
 
 ActionBars.bars = {}
@@ -1367,7 +1367,7 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
     local countText = button:CreateFontString(nil, "OVERLAY")
     countText:SetFont(Fonts:Regular(), countFontSize, "OUTLINE")
     countText:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -pad - 1, pad + 1)
-    countText:SetTextColor(unpack(Colors.textWhite))
+    countText:SetTextColor(unpack(Colors.White))
     countText:SetText("")
 
     -- Keybind text â€” subtle with shadow for readability

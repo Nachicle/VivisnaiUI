@@ -216,7 +216,7 @@ function SB:UpdateActive()
     local activeIndex = (GetShapeshiftForm and GetShapeshiftForm()) or 0
     -- Border stays black; the ACCENT wash is what marks the active form (a black wash
     -- was invisible -> nothing looked selected). Mirrors the pet bar's active marker.
-    local r, g, b = Colors.BLACK[1], Colors.BLACK[2], Colors.BLACK[3]
+    local r, g, b = Colors.black[1], Colors.black[2], Colors.black[3]
     local ac = Colors.accent or { 0, 1, 0.6 }
     for i = 1, n do
         local btn = self.buttons[i]

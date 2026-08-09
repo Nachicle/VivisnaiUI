@@ -31,8 +31,8 @@ function Widgets:CreateScrollFrame(parent)
         edgeSize = 6,
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     })
-    track:SetBackdropColor(unpack(Colors.windowBg))
-    track:SetBackdropBorderColor(unpack(Colors.controlBorderDark))
+    track:SetBackdropColor(unpack(Colors.background))
+    track:SetBackdropBorderColor(unpack(Colors.border))
 
     -- Thumb
     local thumb = CreateFrame("Button", nil, track)

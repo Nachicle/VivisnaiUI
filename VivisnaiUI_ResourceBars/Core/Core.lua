@@ -14,7 +14,7 @@ local VivisnaiUI = _G[ADDON_NAME]
 local SUBADDON_NAME = "VivisnaiUI_ResourceBars"
 
 local Config = VivisnaiUI.Config
-local C      = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local Border = VivisnaiUI.Border
 local Fonts  = VivisnaiUI.Fonts
 
@@ -198,7 +198,7 @@ end
 -- Border + bar widgets
 -- Borders are always black (fixed for a clean, consistent look).
 function RB:ResolveBorderRGB()
-    return C.BLACK[1], C.BLACK[2], C.BLACK[3]
+    return Colors.BLACK[1], Colors.BLACK[2], Colors.BLACK[3]
 end
 
 -- Every bar/pip widget created through the core is tracked here so the shared

@@ -12,7 +12,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local contentFrame  -- scroll content frame
 local root          -- VLayout that holds the (rebuilt) controls
@@ -78,7 +78,7 @@ Render = function(mountRoot, panel, anchorId)
     -- ============================== Layout ==============================
     -- Frame-wide geometry: shared by both bars, so it doesn't belong to any
     -- single element below.
-    Widgets:CreateLabel(root, L["Layout"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Layout"], 12, Colors.textAccent)
 
     local mrRow = Widgets:CreateHLayout(root, 10)
     Widgets:CreateLabel(mrRow, L["Mirror (name on right)"])
@@ -92,7 +92,7 @@ Render = function(mountRoot, panel, anchorId)
 
     -- ============================== Unit name ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Unit name"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Unit name"], 12, Colors.textAccent)
 
     local snRow = Widgets:CreateHLayout(root, 10)
     Widgets:CreateLabel(snRow, L["Show name"])
@@ -109,7 +109,7 @@ Render = function(mountRoot, panel, anchorId)
 
     -- ============================== Health text ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Health text"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Health text"], 12, Colors.textAccent)
 
     local shRow = Widgets:CreateHLayout(root, 10)
     Widgets:CreateLabel(shRow, L["Show health text"])
@@ -128,7 +128,7 @@ Render = function(mountRoot, panel, anchorId)
 
     -- ============================== Health bar ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Health bar"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Health bar"], 12, Colors.textAccent)
 
     Widgets:CreateLabel(root, L["Health height"])
     Widgets:CreateSlider(root, 10, 50, uc.healthHeight, function(v) uc.healthHeight = v; Apply() end, 320)
@@ -139,7 +139,7 @@ Render = function(mountRoot, panel, anchorId)
 
     -- ============================== Power bar ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Power bar"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Power bar"], 12, Colors.textAccent)
 
     local pwRow = Widgets:CreateHLayout(root, 10)
     Widgets:CreateLabel(pwRow, L["Show power bar"])
@@ -152,7 +152,7 @@ Render = function(mountRoot, panel, anchorId)
     -- Only ever shows on the player frame (see UnitFrames.lua:LayoutName).
     if selectedUnit == "player" then
         Widgets:CreateSectionLine(root)
-        Widgets:CreateLabel(root, L["Role icon"], 12, C.textAccent)
+        Widgets:CreateLabel(root, L["Role icon"], 12, Colors.textAccent)
 
         local riRow = Widgets:CreateHLayout(root, 10)
         Widgets:CreateLabel(riRow, L["Show role icon"])
@@ -164,7 +164,7 @@ Render = function(mountRoot, panel, anchorId)
         -- ============================== Leader icon ==============================
         -- Player-only as well: it marks YOU as the group leader.
         Widgets:CreateSectionLine(root)
-        Widgets:CreateLabel(root, L["Leader icon"], 12, C.textAccent)
+        Widgets:CreateLabel(root, L["Leader icon"], 12, Colors.textAccent)
 
         local liRow = Widgets:CreateHLayout(root, 10)
         Widgets:CreateLabel(liRow, L["Show leader icon"])
@@ -177,7 +177,7 @@ Render = function(mountRoot, panel, anchorId)
         -- Resting and combat are player-only states sharing ONE slot (same size,
         -- same offset, never both at once), so they share a section too.
         Widgets:CreateSectionLine(root)
-        Widgets:CreateLabel(root, L["State icons"], 12, C.textAccent)
+        Widgets:CreateLabel(root, L["State icons"], 12, Colors.textAccent)
 
         local restRow = Widgets:CreateHLayout(root, 10)
         Widgets:CreateLabel(restRow, L["Show rest icon"])
@@ -203,7 +203,7 @@ Render = function(mountRoot, panel, anchorId)
 
     -- ============================== Raid marker ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Raid marker"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Raid marker"], 12, Colors.textAccent)
 
     local rmRow = Widgets:CreateHLayout(root, 10)
     Widgets:CreateLabel(rmRow, L["Show raid marker"])
@@ -229,7 +229,7 @@ Render = function(mountRoot, panel, anchorId)
     -- Hides ALL THREE default Blizzard frames at once, so this stays a single
     -- shared toggle rather than a per-unit one -- reachable from any panel.
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["General"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["General"], 12, Colors.textAccent)
 
     local hbRow = Widgets:CreateHLayout(root, 10)
     Widgets:CreateLabel(hbRow, L["Hide Blizzard frames"])

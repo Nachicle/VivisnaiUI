@@ -4,7 +4,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 function Settings:CreateGeneralPanel(parent)
     local L = VivisnaiUI.L
@@ -13,7 +13,7 @@ function Settings:CreateGeneralPanel(parent)
     local root = Widgets:CreateVLayout(panel, 8)
 
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Theme"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Theme"], 12, Colors.textAccent)
 
     local classColorRow = Widgets:CreateHLayout(root, 10)
     Widgets:CreateLabel(classColorRow, L["Use class color"])
@@ -24,7 +24,7 @@ function Settings:CreateGeneralPanel(parent)
     end)
 
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["editmode_title"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["editmode_title"], 12, Colors.textAccent)
     Widgets:CreateButton(root, L["editmode_open"], function()
         -- Close the settings window so the overlay isn't hidden behind it.
         if VivisnaiUI.Settings.window then VivisnaiUI.Settings.window:Hide() end

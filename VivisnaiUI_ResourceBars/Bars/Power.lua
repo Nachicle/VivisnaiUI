@@ -4,22 +4,22 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 -- Keyed by Enum.PowerType (the value UnitPowerType returns).
 local POWER_COLORS = {
-    [Enum.PowerType.Mana]       = C.HexToColor("#406BE6"),
-    [Enum.PowerType.Rage]       = C.HexToColor("#C73338"),
-    [Enum.PowerType.Focus]      = C.HexToColor("#D98540"),
-    [Enum.PowerType.Energy]     = C.HexToColor("#E6D94D"),
-    [Enum.PowerType.RunicPower] = C.HexToColor("#4D8CD9"),
-    [Enum.PowerType.LunarPower] = C.HexToColor("#4D85EB"), -- Astral Power (Balance)
-    [Enum.PowerType.Maelstrom]  = C.HexToColor("#1A80F2"),
-    [Enum.PowerType.Insanity]   = C.HexToColor("#731ACC"),
-    [Enum.PowerType.Fury]       = C.HexToColor("#9938CC"), -- Havoc DH
-    [Enum.PowerType.Pain]       = C.HexToColor("#D96B1A"), -- Vengeance DH
+    [Enum.PowerType.Mana]       = Colors:HexToColor("#406BE6"),
+    [Enum.PowerType.Rage]       = Colors:HexToColor("#C73338"),
+    [Enum.PowerType.Focus]      = Colors:HexToColor("#D98540"),
+    [Enum.PowerType.Energy]     = Colors:HexToColor("#E6D94D"),
+    [Enum.PowerType.RunicPower] = Colors:HexToColor("#4D8CD9"),
+    [Enum.PowerType.LunarPower] = Colors:HexToColor("#4D85EB"), -- Astral Power (Balance)
+    [Enum.PowerType.Maelstrom]  = Colors:HexToColor("#1A80F2"),
+    [Enum.PowerType.Insanity]   = Colors:HexToColor("#731ACC"),
+    [Enum.PowerType.Fury]       = Colors:HexToColor("#9938CC"), -- Havoc DH
+    [Enum.PowerType.Pain]       = Colors:HexToColor("#D96B1A"), -- Vengeance DH
 }
-local FALLBACK = C.HexToColor("#999999")
+local FALLBACK = Colors:HexToColor("#999999")
 
 RB:RegisterBar({
     id    = "power",

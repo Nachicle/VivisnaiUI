@@ -2,7 +2,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 -- Built into a VLayout root so the same content works both as the settings tab
 -- and as the floating window opened from Edit Mode's "About" button.
@@ -10,7 +10,7 @@ local function Render(root, panel)
     local L = VivisnaiUI.L
     root:ClearElements()
 
-    local a = C.accent
+    local a = Colors.accent
     local accentHex = string.format("|cff%02x%02x%02x", a[1] * 255, a[2] * 255, a[3] * 255)
 
     -- Title: "Vivisnai" (accent) + "UI" (white), version next to it.
@@ -18,13 +18,13 @@ local function Render(root, panel)
     Widgets:CreateLabel(root, VivisnaiUI.VERSION or "?", 12, { 0.55, 0.55, 0.55 })
     Widgets:CreateVSpacer(root, 8)
 
-    Widgets:CreateLabel(root, L["about_why_vivisnaiui"], 14, C.textAccent)
+    Widgets:CreateLabel(root, L["about_why_vivisnaiui"], 14, Colors.textAccent)
     Widgets:CreateSectionLine(root)
     Widgets:CreateParagraph(root, L["about_because"], 400, 13)
 
     Widgets:CreateVSpacer(root, 6)
 
-    Widgets:CreateLabel(root, L["about_contribute"], 14, C.textAccent)
+    Widgets:CreateLabel(root, L["about_contribute"], 14, Colors.textAccent)
     Widgets:CreateSectionLine(root)
     local contributeText = L["about_contribute_desc_before"]
         .. accentHex .. "Vivisnai-DunModr" .. "|r" .. L["about_contribute_desc_after"]

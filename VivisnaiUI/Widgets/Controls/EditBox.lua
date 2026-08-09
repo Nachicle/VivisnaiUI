@@ -6,7 +6,7 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local Fonts = VivisnaiUI.Fonts
 
 function Widgets:CreateEditBox(parent, width, placeholder, onEnterPressed)
@@ -16,7 +16,7 @@ function Widgets:CreateEditBox(parent, width, placeholder, onEnterPressed)
     eb:SetSize(width, 22)
     eb:SetAutoFocus(false)
     eb:SetFont(Fonts:Regular(), 11, "")
-    eb:SetTextColor(unpack(C.textLight))
+    eb:SetTextColor(unpack(Colors.textLight))
     eb:SetTextInsets(8, 8, 0, 0)
     eb:SetMaxLetters(40)
     eb:SetBackdrop({
@@ -25,8 +25,8 @@ function Widgets:CreateEditBox(parent, width, placeholder, onEnterPressed)
         edgeSize = 6,
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     })
-    eb:SetBackdropColor(unpack(C.controlBgDark))
-    eb:SetBackdropBorderColor(unpack(C.controlBorder))
+    eb:SetBackdropColor(unpack(Colors.controlBgDark))
+    eb:SetBackdropBorderColor(unpack(Colors.controlBorder))
 
     -- Placeholder text shown when empty and unfocused
     local ph
@@ -34,7 +34,7 @@ function Widgets:CreateEditBox(parent, width, placeholder, onEnterPressed)
         ph = eb:CreateFontString(nil, "OVERLAY")
         ph:SetFont(Fonts:Regular(), 11, "")
         ph:SetPoint("LEFT", eb, "LEFT", 8, 0)
-        ph:SetTextColor(unpack(C.textGray))
+        ph:SetTextColor(unpack(Colors.textGray))
         ph:SetText(placeholder)
     end
     local function UpdatePlaceholder()
@@ -49,11 +49,11 @@ function Widgets:CreateEditBox(parent, width, placeholder, onEnterPressed)
         if onEnterPressed then onEnterPressed(self:GetText()) end
     end)
     eb:SetScript("OnEditFocusGained", function(self)
-        self:SetBackdropBorderColor(unpack(C.accentBorder))
+        self:SetBackdropBorderColor(unpack(Colors.accentBorder))
         UpdatePlaceholder()
     end)
     eb:SetScript("OnEditFocusLost", function(self)
-        self:SetBackdropBorderColor(unpack(C.controlBorder))
+        self:SetBackdropBorderColor(unpack(Colors.controlBorder))
         UpdatePlaceholder()
     end)
     eb:SetScript("OnTextChanged", UpdatePlaceholder)

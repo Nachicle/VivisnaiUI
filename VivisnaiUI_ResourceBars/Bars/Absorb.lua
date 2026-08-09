@@ -11,9 +11,9 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
-local ABSORB_COLOR = C.HexToColor("#8FB8E0") -- light steel blue (shield)
+local ABSORB_COLOR = Colors:HexToColor("#8FB8E0") -- light steel blue (shield)
 -- Reference max: many shields cap around 20-30% of max health, so a typical absorb
 -- reads as a partial-to-full fill and a big one clamps to full. Tweak to taste.
 local MAX_HEALTH_FRACTION = 0.30

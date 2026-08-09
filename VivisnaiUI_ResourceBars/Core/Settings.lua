@@ -7,7 +7,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local RB = VivisnaiUI.ResourceBars
 
 local contentFrame
@@ -124,7 +124,7 @@ end
 -- Section content
 -- ============================================================
 local function RenderStack(L, c)
-    Widgets:CreateLabel(root, L["section_layout"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["section_layout"], 12, Colors.textAccent)
 
     if not c.matchSize then
         Widgets:CreateLabel(root, L["width"])
@@ -138,7 +138,7 @@ local function RenderStack(L, c)
     Widgets:CreateSlider(root, 6, 22, c.fontSize, function(v) c.fontSize = v; Apply() end, 320)
 
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["border"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["border"], 12, Colors.textAccent)
 
     Widgets:CreateLabel(root, L["border_thickness"])
     Widgets:CreateSlider(root, 0, 6, c.borderSize, function(v) c.borderSize = v; Apply() end, 320)

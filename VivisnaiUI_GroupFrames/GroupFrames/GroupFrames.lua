@@ -20,7 +20,7 @@ local VivisnaiUI = _G[ADDON_NAME]
 local SUBADDON_NAME = "VivisnaiUI_GroupFrames"
 
 local Config  = VivisnaiUI.Config
-local C       = VivisnaiUI.Colors
+local Colors  = VivisnaiUI.Colors
 local Anchors = VivisnaiUI.Anchors
 local Fonts   = VivisnaiUI.Fonts
 
@@ -341,7 +341,7 @@ end
 
 local function SpecColorOr(fallback)
     local specID = VivisnaiUI.Profiles and VivisnaiUI.Profiles:CurrentSpecID()
-    local col = specID and C.GetSpecColor and C:GetSpecColor(specID)
+    local col = specID and Colors.GetSpecColor and Colors:GetSpecColor(specID)
     return col or fallback
 end
 
@@ -357,7 +357,7 @@ local function ResolveBorderRGB()
         local col = SpecColorOr(nil)
         if col then return col[1], col[2], col[3] end
     end
-    local a = C.accent or { 0, 1, 0.6 }
+    local a = Colors.accent or { 0, 1, 0.6 }
     return a[1], a[2], a[3]
 end
 

@@ -14,7 +14,7 @@ local VivisnaiUI = _G[ADDON_NAME]
 local SUBADDON_NAME = "VivisnaiUI_UnitFrames"
 
 local Config  = VivisnaiUI.Config
-local C       = VivisnaiUI.Colors
+local Colors  = VivisnaiUI.Colors
 local Anchors = VivisnaiUI.Anchors
 local Media   = VivisnaiUI.Media
 local Border  = VivisnaiUI.Border

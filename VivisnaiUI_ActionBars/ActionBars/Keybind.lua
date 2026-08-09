@@ -7,7 +7,7 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local ActionBars = VivisnaiUI.ActionBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local Fonts = VivisnaiUI.Fonts
 
 -- Prepend the current modifier state to a base key, in Blizzard's canonical order
@@ -88,11 +88,11 @@ end
 -- ============================================================
 local function StyleOverlay(o, focused)
     if focused then
-        o.bg:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 0.45)
-        o:SetBackdropBorderColor(unpack(C.accent))
+        o.bg:SetColorTexture(Colors.accent[1], Colors.accent[2], Colors.accent[3], 0.45)
+        o:SetBackdropBorderColor(unpack(Colors.accent))
     else
-        o.bg:SetColorTexture(C.accent[1], C.accent[2], C.accent[3], 0.18)
-        o:SetBackdropBorderColor(C.accent[1], C.accent[2], C.accent[3], 0.6)
+        o.bg:SetColorTexture(Colors.accent[1], Colors.accent[2], Colors.accent[3], 0.18)
+        o:SetBackdropBorderColor(Colors.accent[1], Colors.accent[2], Colors.accent[3], 0.6)
     end
 end
 
@@ -111,7 +111,7 @@ local function CreateOverlay(button)
     local txt = o:CreateFontString(nil, "OVERLAY")
     txt:SetFont(Fonts:Regular(), 11, "OUTLINE")
     txt:SetPoint("CENTER")
-    txt:SetTextColor(unpack(C.textWhite))
+    txt:SetTextColor(unpack(Colors.textWhite))
     o.txt = txt
     o.button = button
 
@@ -157,21 +157,21 @@ function ActionBars:KB_GetBanner()
         edgeSize = 14,
         insets = { left = 4, right = 4, top = 4, bottom = 4 },
     })
-    b:SetBackdropColor(unpack(C.windowBg))
-    b:SetBackdropBorderColor(unpack(C.accentBorder))
+    b:SetBackdropColor(unpack(Colors.windowBg))
+    b:SetBackdropBorderColor(unpack(Colors.accentBorder))
 
     local title = b:CreateFontString(nil, "OVERLAY")
     title:SetFont(Fonts:Bold(), 13, "OUTLINE")
     title:SetPoint("TOP", b, "TOP", 0, -8)
     title:SetText(L["keybind_mode"])
-    title:SetTextColor(unpack(C.textAccent))
+    title:SetTextColor(unpack(Colors.textAccent))
 
     local hint = b:CreateFontString(nil, "OVERLAY")
     hint:SetFont(Fonts:Regular(), 11)
     hint:SetPoint("TOP", title, "BOTTOM", 0, -4)
     hint:SetWidth(420)
     hint:SetText(L["keybind_mode_hint"])
-    hint:SetTextColor(unpack(C.textLight))
+    hint:SetTextColor(unpack(Colors.textLight))
 
     local done = Widgets:CreateButton(b, L["done"], function()
         ActionBars:ToggleKeybindMode(false)

@@ -5,7 +5,7 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 function Widgets:CreateScrollFrame(parent)
     local SCROLLBAR_W = 12
@@ -31,8 +31,8 @@ function Widgets:CreateScrollFrame(parent)
         edgeSize = 6,
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     })
-    track:SetBackdropColor(unpack(C.windowBg))
-    track:SetBackdropBorderColor(unpack(C.controlBorderDark))
+    track:SetBackdropColor(unpack(Colors.windowBg))
+    track:SetBackdropBorderColor(unpack(Colors.controlBorderDark))
 
     -- Thumb
     local thumb = CreateFrame("Button", nil, track)
@@ -41,14 +41,14 @@ function Widgets:CreateScrollFrame(parent)
 
     local thumbTex = thumb:CreateTexture(nil, "ARTWORK")
     thumbTex:SetAllPoints()
-    thumbTex:SetColorTexture(unpack(C.accentDim))
+    thumbTex:SetColorTexture(unpack(Colors.accentDim))
 
     thumb:SetScript("OnEnter", function()
-        thumbTex:SetColorTexture(unpack(C.accent))
+        thumbTex:SetColorTexture(unpack(Colors.accent))
     end)
     thumb:SetScript("OnLeave", function()
         if not thumb._dragging then
-            thumbTex:SetColorTexture(unpack(C.accentDim))
+            thumbTex:SetColorTexture(unpack(Colors.accentDim))
         end
     end)
 
@@ -141,13 +141,13 @@ function Widgets:CreateScrollFrame(parent)
         self._dragging = true
         self._dragStartY = select(2, GetCursorPosition()) / UIParent:GetEffectiveScale()
         self._dragStartScroll = scrollPos
-        thumbTex:SetColorTexture(unpack(C.accent))
+        thumbTex:SetColorTexture(unpack(Colors.accent))
     end)
 
     thumb:SetScript("OnDragStop", function(self)
         self._dragging = false
         if not self:IsMouseOver() then
-            thumbTex:SetColorTexture(unpack(C.accentDim))
+            thumbTex:SetColorTexture(unpack(Colors.accentDim))
         end
     end)
 

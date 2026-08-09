@@ -5,7 +5,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local contentFrame -- scroll content frame
 local root         -- VLayout that holds the controls
@@ -61,7 +61,7 @@ local function CreateColorSwatch(parent, r, g, b, onChanged)
             end,
         })
     end)
-    swatch:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(unpack(C.accentBorder)) end)
+    swatch:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(unpack(Colors.accentBorder)) end)
     swatch:SetScript("OnLeave", function(self) self:SetBackdropBorderColor(0, 0, 0, 1) end)
     Widgets._AutoRegister(swatch, parent)
     return swatch
@@ -90,7 +90,7 @@ Render = function(mountRoot, panel)
 
     -- Style
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Group Frames"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Group Frames"], 12, Colors.textAccent)
 
     local gf = VivisnaiUI.GroupFrames
     local tmRow = Widgets:CreateHLayout(root, 10)
@@ -153,7 +153,7 @@ Render = function(mountRoot, panel)
 
     -- Layout
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Orientation"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Orientation"], 12, Colors.textAccent)
 
     local orientLabels = { VERTICAL = L["Vertical"], HORIZONTAL = L["Horizontal"] }
     local oList, oToToken = {}, {}
@@ -198,7 +198,7 @@ Render = function(mountRoot, panel)
 
     -- Border
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Border"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Border"], 12, Colors.textAccent)
 
     Widgets:CreateLabel(root, L["Border thickness"])
     Widgets:CreateSlider(root, 0, 6, c.borderSize, function(v) c.borderSize = v; Apply() end, 320)

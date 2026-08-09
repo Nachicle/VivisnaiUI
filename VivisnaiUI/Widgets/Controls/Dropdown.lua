@@ -5,7 +5,7 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local Fonts = VivisnaiUI.Fonts
 
 function Widgets:CreateDropdown(parent, label, options, currentVal, onChanged, width)
@@ -18,7 +18,7 @@ function Widgets:CreateDropdown(parent, label, options, currentVal, onChanged, w
     nameText:SetFont(Fonts:Regular(), 11)
     nameText:SetPoint("LEFT", container, "LEFT", 0, 0)
     nameText:SetText(label)
-    nameText:SetTextColor(unpack(C.textLight))
+    nameText:SetTextColor(unpack(Colors.textLight))
 
     local backdrop = {
         bgFile = "Interface/Tooltips/UI-Tooltip-Background",
@@ -32,19 +32,19 @@ function Widgets:CreateDropdown(parent, label, options, currentVal, onChanged, w
     btn:SetSize(160, 22)
     btn:SetPoint("LEFT", container, "LEFT", 160, 0)
     btn:SetBackdrop(backdrop)
-    btn:SetBackdropColor(unpack(C.controlBgDark))
-    btn:SetBackdropBorderColor(unpack(C.controlBorder))
+    btn:SetBackdropColor(unpack(Colors.controlBgDark))
+    btn:SetBackdropBorderColor(unpack(Colors.controlBorder))
 
     local valText = btn:CreateFontString(nil, "OVERLAY")
     valText:SetFont(Fonts:Regular(), 10, "OUTLINE")
     valText:SetPoint("LEFT", btn, "LEFT", 8, 0)
-    valText:SetTextColor(unpack(C.textAccent))
+    valText:SetTextColor(unpack(Colors.textAccent))
 
     local arrow = btn:CreateFontString(nil, "OVERLAY")
     arrow:SetFont(Fonts:Regular(), 10, "OUTLINE")
     arrow:SetPoint("RIGHT", btn, "RIGHT", -6, 0)
     arrow:SetText("v")
-    arrow:SetTextColor(unpack(C.accentDim))
+    arrow:SetTextColor(unpack(Colors.accentDim))
 
     -- Dropdown menu frame. Parented to UIParent (NOT btn) so it isn't clipped by
     -- an ancestor scroll frame: child clipping is by frame hierarchy, not strata,
@@ -57,8 +57,8 @@ function Widgets:CreateDropdown(parent, label, options, currentVal, onChanged, w
         edgeSize = 8,
         insets = { left = 2, right = 2, top = 2, bottom = 2 },
     })
-    menu:SetBackdropColor(unpack(C.menuBg))
-    menu:SetBackdropBorderColor(unpack(C.accentBorder))
+    menu:SetBackdropColor(unpack(Colors.menuBg))
+    menu:SetBackdropBorderColor(unpack(Colors.accentBorder))
     menu:SetFrameStrata("TOOLTIP")
     menu:SetToplevel(true)
     menu:SetClampedToScreen(true)
@@ -91,7 +91,7 @@ function Widgets:CreateDropdown(parent, label, options, currentVal, onChanged, w
             item:SetBackdropBorderColor(0, 0, 0, 0)
 
             if i == btn.currentIndex then
-                item:SetBackdropColor(unpack(C.accentBgSelected))
+                item:SetBackdropColor(unpack(Colors.accentBgSelected))
             else
                 item:SetBackdropColor(0, 0, 0, 0)
             end
@@ -102,24 +102,24 @@ function Widgets:CreateDropdown(parent, label, options, currentVal, onChanged, w
             itemText:SetText(opt)
 
             if i == btn.currentIndex then
-                itemText:SetTextColor(unpack(C.textAccent))
+                itemText:SetTextColor(unpack(Colors.textAccent))
             else
-                itemText:SetTextColor(unpack(C.textMedium))
+                itemText:SetTextColor(unpack(Colors.textMedium))
             end
 
             item:SetScript("OnEnter", function(self)
                 if i ~= btn.currentIndex then
-                    self:SetBackdropColor(unpack(C.accentBgHover))
-                    itemText:SetTextColor(unpack(C.textWhite))
+                    self:SetBackdropColor(unpack(Colors.accentBgHover))
+                    itemText:SetTextColor(unpack(Colors.textWhite))
                 end
             end)
             item:SetScript("OnLeave", function(self)
                 if i == btn.currentIndex then
-                    self:SetBackdropColor(unpack(C.accentBgSelected))
-                    itemText:SetTextColor(unpack(C.textAccent))
+                    self:SetBackdropColor(unpack(Colors.accentBgSelected))
+                    itemText:SetTextColor(unpack(Colors.textAccent))
                 else
                     self:SetBackdropColor(0, 0, 0, 0)
-                    itemText:SetTextColor(unpack(C.textMedium))
+                    itemText:SetTextColor(unpack(Colors.textMedium))
                 end
             end)
             item:SetScript("OnClick", function()
@@ -127,7 +127,7 @@ function Widgets:CreateDropdown(parent, label, options, currentVal, onChanged, w
                 valText:SetText(opt)
                 menu:Hide()
                 arrow:SetText("v")
-                btn:SetBackdropBorderColor(unpack(C.controlBorder))
+                btn:SetBackdropBorderColor(unpack(Colors.controlBorder))
                 if initialized and onChanged then
                     onChanged(opt)
                 end
@@ -151,23 +151,23 @@ function Widgets:CreateDropdown(parent, label, options, currentVal, onChanged, w
         if menu:IsShown() then
             menu:Hide()
             arrow:SetText("v")
-            btn:SetBackdropBorderColor(unpack(C.controlBorder))
+            btn:SetBackdropBorderColor(unpack(Colors.controlBorder))
         else
             BuildMenuItems()
             menu:Show()
             arrow:SetText("^")
-            btn:SetBackdropBorderColor(unpack(C.accentBorder))
+            btn:SetBackdropBorderColor(unpack(Colors.accentBorder))
         end
     end)
 
     btn:SetScript("OnEnter", function(self)
         if not menu:IsShown() then
-            self:SetBackdropBorderColor(unpack(C.accentHover))
+            self:SetBackdropBorderColor(unpack(Colors.accentHover))
         end
     end)
     btn:SetScript("OnLeave", function(self)
         if not menu:IsShown() then
-            self:SetBackdropBorderColor(unpack(C.controlBorder))
+            self:SetBackdropBorderColor(unpack(Colors.controlBorder))
         end
     end)
 
@@ -179,7 +179,7 @@ function Widgets:CreateDropdown(parent, label, options, currentVal, onChanged, w
         menu._closer:SetScript("OnClick", function()
             menu:Hide()
             arrow:SetText("v")
-            btn:SetBackdropBorderColor(unpack(C.controlBorder))
+            btn:SetBackdropBorderColor(unpack(Colors.controlBorder))
             if menu._closer then
                 menu._closer:Hide()
                 menu._closer:SetParent(nil)

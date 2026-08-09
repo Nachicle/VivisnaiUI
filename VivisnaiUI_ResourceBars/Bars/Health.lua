@@ -3,9 +3,9 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
-local DEFAULT_COLOR = C.HexToColor("#33B340")
+local DEFAULT_COLOR = Colors:HexToColor("#33B340")
 
 RB:RegisterBar({
     id    = "health",

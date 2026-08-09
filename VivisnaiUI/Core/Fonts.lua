@@ -1,11 +1,11 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 
-local FONTS_BASE_PATH = "Interface\\AddOns\\VivisnaiUI\\Assets\\Fonts\\"
-local LOAD_FONTS_RETRY_DELAY = 1
-
 VivisnaiUI.Fonts = {}
 local Fonts = VivisnaiUI.Fonts
+
+local FONTS_BASE_PATH = "Interface\\AddOns\\VivisnaiUI\\Assets\\Fonts\\"
+local LOAD_FONTS_RETRY_DELAY = 1
 
 local FontFiles = {
     Regular  = FONTS_BASE_PATH .. "InterRegular.ttf",

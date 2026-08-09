@@ -5,16 +5,16 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 -- Keyed by spec ID (globally unique, unlike the per-class spec index).
 local SPEC_COLOR = {
-    [250] = C.HexToColor("#C4283C"), -- Blood: crimson (matches the DK class accent)
-    [251] = C.HexToColor("#73C8E6"), -- Frost: icy cyan
-    [252] = C.HexToColor("#6FD44F"), -- Unholy: necrotic green
+    [250] = Colors:HexToColor("#C4283C"), -- Blood: crimson (matches the DK class accent)
+    [251] = Colors:HexToColor("#73C8E6"), -- Frost: icy cyan
+    [252] = Colors:HexToColor("#6FD44F"), -- Unholy: necrotic green
 }
 -- Used before the spec is known (fresh login, no specialization selected yet).
-local RUNE_COLOR = C.HexToColor("#73A6E6")
+local RUNE_COLOR = Colors:HexToColor("#73A6E6")
 local NUM_RUNES  = 6
 
 RB:RegisterBar({

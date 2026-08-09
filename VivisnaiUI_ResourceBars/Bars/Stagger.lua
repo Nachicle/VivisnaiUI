@@ -4,11 +4,11 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
-local COLOR_LOW  = C.HexToColor("#4DCC4D")
-local COLOR_MID  = C.HexToColor("#E6CC33")
-local COLOR_HIGH = C.HexToColor("#E63333")
+local COLOR_LOW  = Colors:HexToColor("#4DCC4D")
+local COLOR_MID  = Colors:HexToColor("#E6CC33")
+local COLOR_HIGH = Colors:HexToColor("#E63333")
 
 RB:RegisterBar({
     id    = "stagger",

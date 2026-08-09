@@ -5,7 +5,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local Config = VivisnaiUI.Config
 
 local contentFrame   -- scroll content frame
@@ -91,7 +91,7 @@ Render = function(mountRoot, panel)
     -- Active profile
     -- ----------------------------------------------------------------
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Profiles"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Profiles"], 12, Colors.textAccent)
 
     Widgets:CreateDropdown(root, L["Active profile"], names, active, function(val)
         Profiles:SwitchTo(val)
@@ -108,7 +108,7 @@ Render = function(mountRoot, panel)
     -- Create / duplicate
     -- ----------------------------------------------------------------
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Create profile"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Create profile"], 12, Colors.textAccent)
 
     local createRow = Widgets:CreateHLayout(root, 6)
     local nameBox = Widgets:CreateEditBox(createRow, 150, L["New profile name"])
@@ -153,7 +153,7 @@ Render = function(mountRoot, panel)
     -- Import / export (portable text strings)
     -- ----------------------------------------------------------------
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Share profile"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Share profile"], 12, Colors.textAccent)
 
     local shareRow = Widgets:CreateHLayout(root, 6)
     Widgets:CreateButton(shareRow, L["Export active"], function()
@@ -172,7 +172,7 @@ Render = function(mountRoot, panel)
     -- Per-spec assignment (current character)
     -- ----------------------------------------------------------------
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Spec assignments"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["Spec assignments"], 12, Colors.textAccent)
     Widgets:CreateLabel(root, L["spec_assign_hint"])
 
     local numSpecs = GetNumSpecializations and GetNumSpecializations() or 0

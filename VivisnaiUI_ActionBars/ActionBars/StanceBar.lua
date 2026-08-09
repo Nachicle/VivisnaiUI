@@ -14,7 +14,7 @@ local SUBADDON_NAME = "VivisnaiUI_ActionBars"
 
 local Config  = VivisnaiUI.Config
 local Anchors = VivisnaiUI.Anchors
-local C       = VivisnaiUI.Colors
+local Colors  = VivisnaiUI.Colors
 local Border  = VivisnaiUI.Border
 local AB      = VivisnaiUI.ActionBars -- reuse its grid maths (footprint + positions)
 
@@ -216,8 +216,8 @@ function SB:UpdateActive()
     local activeIndex = (GetShapeshiftForm and GetShapeshiftForm()) or 0
     -- Border stays black; the ACCENT wash is what marks the active form (a black wash
     -- was invisible -> nothing looked selected). Mirrors the pet bar's active marker.
-    local r, g, b = C.BLACK[1], C.BLACK[2], C.BLACK[3]
-    local ac = C.accent or { 0, 1, 0.6 }
+    local r, g, b = Colors.BLACK[1], Colors.BLACK[2], Colors.BLACK[3]
+    local ac = Colors.accent or { 0, 1, 0.6 }
     for i = 1, n do
         local btn = self.buttons[i]
         if btn then

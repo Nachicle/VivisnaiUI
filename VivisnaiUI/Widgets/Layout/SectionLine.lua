@@ -5,7 +5,7 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 function Widgets:CreateSectionLine(parent, height)
     local container = CreateFrame("Frame", nil, parent)
@@ -13,7 +13,7 @@ function Widgets:CreateSectionLine(parent, height)
 
     local line = container:CreateTexture(nil, "ARTWORK")
     line:SetAllPoints(container)
-    line:SetColorTexture(unpack(C.accentSoft))
+    line:SetColorTexture(unpack(Colors.accentSoft))
     container.line = line
 
     Widgets._AutoRegister(container, parent)

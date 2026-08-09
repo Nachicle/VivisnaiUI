@@ -7,7 +7,7 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local CLASS_POWER = {
     ROGUE   = Enum.PowerType.ComboPoints,
@@ -20,14 +20,14 @@ local CLASS_POWER = {
 }
 
 local CLASSPOWER_COLOR = {
-    [Enum.PowerType.ComboPoints]   = C.HexToColor("#E64040"),
-    [Enum.PowerType.HolyPower]     = C.HexToColor("#F2E68C"),
-    [Enum.PowerType.SoulShards]    = C.HexToColor("#9E52D1"),
-    [Enum.PowerType.Chi]           = C.HexToColor("#4DE6B3"),
-    [Enum.PowerType.ArcaneCharges] = C.HexToColor("#8C66EB"),
-    [Enum.PowerType.Essence]       = C.HexToColor("#40BFE6"),
+    [Enum.PowerType.ComboPoints]   = Colors:HexToColor("#E64040"),
+    [Enum.PowerType.HolyPower]     = Colors:HexToColor("#F2E68C"),
+    [Enum.PowerType.SoulShards]    = Colors:HexToColor("#9E52D1"),
+    [Enum.PowerType.Chi]           = Colors:HexToColor("#4DE6B3"),
+    [Enum.PowerType.ArcaneCharges] = Colors:HexToColor("#8C66EB"),
+    [Enum.PowerType.Essence]       = Colors:HexToColor("#40BFE6"),
 }
-local FALLBACK_COLOR = C.HexToColor("#FFFFFF")
+local FALLBACK_COLOR = Colors:HexToColor("#FFFFFF")
 
 -- GetShapeshiftFormID() value for cat form. Hardcoded on purpose: the old FrameXML
 -- global CAT_FORM no longer exists, and comparing against a nil global silently

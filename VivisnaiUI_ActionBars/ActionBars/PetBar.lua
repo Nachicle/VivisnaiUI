@@ -27,7 +27,7 @@ local SUBADDON_NAME = "VivisnaiUI_ActionBars"
 
 local Config  = VivisnaiUI.Config
 local Anchors = VivisnaiUI.Anchors
-local C       = VivisnaiUI.Colors
+local Colors  = VivisnaiUI.Colors
 local Border  = VivisnaiUI.Border
 local Fonts   = VivisnaiUI.Fonts
 local AB      = VivisnaiUI.ActionBars -- reuse its keybind-text shortener
@@ -211,7 +211,7 @@ function PB:CreateButton(i)
     -- exactly) with a soft gold inner fill + gold edge bars (ADD blend). Built like
     -- the action buttons' proc glow rather than a border texture (whose transparent
     -- margin made the glow render smaller than the button).
-    local gold = C.goldEdge or { 1, 0.82, 0, 1 }
+    local gold = Colors.goldEdge or { 1, 0.82, 0, 1 }
     local glowFrame = CreateFrame("Frame", nil, b)
     glowFrame:SetAllPoints(b)
     glowFrame:SetFrameLevel(b:GetFrameLevel() + 3)
@@ -264,7 +264,7 @@ function PB:CreateButton(i)
     local pushed = b:CreateTexture()
     pushed:SetPoint("TOPLEFT", 2, -2)
     pushed:SetPoint("BOTTOMRIGHT", -2, 2)
-    pushed:SetColorTexture(unpack(C.actionBtnPressed or { 0, 0, 0, 0.30 }))
+    pushed:SetColorTexture(unpack(Colors.actionBtnPressed or { 0, 0, 0, 0.30 }))
     b:SetPushedTexture(pushed)
 
     -- Keybind text (top-left), styled like the action buttons. Font size + text are
@@ -272,7 +272,7 @@ function PB:CreateButton(i)
     local kb = b:CreateFontString(nil, "OVERLAY")
     kb:SetFont(Fonts:Regular(), 9, "OUTLINE") -- default; Layout rescales to button
     kb:SetPoint("TOPLEFT", b, "TOPLEFT", 3, -3)
-    kb:SetTextColor(unpack(C.actionBtnKeybind or { 0.8, 0.8, 0.8, 1 }))
+    kb:SetTextColor(unpack(Colors.actionBtnKeybind or { 0.8, 0.8, 0.8, 1 }))
     kb:SetShadowOffset(1, -1)
     kb:SetShadowColor(0, 0, 0, 0.8)
     kb:SetText("")
@@ -328,13 +328,13 @@ function PB:UpdateButton(b)
     -- Active highlight (the current pet stance/command). The border stays black; the
     -- accent-tinted wash is what marks the selected attitude (a black wash was
     -- invisible).
-    local ac = C.accent or { 0, 1, 0.6 }
+    local ac = Colors.accent or { 0, 1, 0.6 }
     if isActive then
-        Border:SetColor(b, C.BLACK[1], C.BLACK[2], C.BLACK[3], 1)
+        Border:SetColor(b, Colors.BLACK[1], Colors.BLACK[2], Colors.BLACK[3], 1)
         b.activeWash:SetVertexColor(ac[1], ac[2], ac[3])
         b.activeWash:Show()
     else
-        Border:SetColor(b, C.BLACK[1], C.BLACK[2], C.BLACK[3], 0.45)
+        Border:SetColor(b, Colors.BLACK[1], Colors.BLACK[2], Colors.BLACK[3], 0.45)
         b.activeWash:Hide()
     end
 

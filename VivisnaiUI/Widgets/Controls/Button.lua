@@ -4,7 +4,7 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local Fonts = VivisnaiUI.Fonts
 
 function Widgets:CreateButton(parent, text, onClick, width, height)
@@ -19,11 +19,11 @@ function Widgets:CreateButton(parent, text, onClick, width, height)
         edgeSize = 6,
         insets = { left = 1, right = 1, top = 1, bottom = 1 },
     })
-    local colorBg          = { unpack(C.accentBgBtn) }
-    local colorBorder      = { unpack(C.accentBorder) }
-    local colorHoverBg     = { unpack(C.accentBgHover) }
-    local colorHoverBorder = { unpack(C.accentHover) }
-    local colorClickBg     = { unpack(C.accentBgActive) }
+    local colorBg          = { unpack(Colors.accentBgBtn) }
+    local colorBorder      = { unpack(Colors.accentBorder) }
+    local colorHoverBg     = { unpack(Colors.accentBgHover) }
+    local colorHoverBorder = { unpack(Colors.accentHover) }
+    local colorClickBg     = { unpack(Colors.accentBgActive) }
 
     btn:SetBackdropColor(unpack(colorBg))
     btn:SetBackdropBorderColor(unpack(colorBorder))
@@ -31,7 +31,7 @@ function Widgets:CreateButton(parent, text, onClick, width, height)
     local label = btn:CreateFontString(nil, "OVERLAY")
     label:SetFont(Fonts:Bold(), 12)
     label:SetText(text)
-    label:SetTextColor(unpack(C.textWhite))
+    label:SetTextColor(unpack(Colors.textWhite))
     label:SetPoint("CENTER", btn, "CENTER", 0, 0)
 
     btn:SetScript("OnEnter", function(self)
@@ -62,13 +62,13 @@ function Widgets:CreateButton(parent, text, onClick, width, height)
 
     function btn:SetActive(isActive)
         if isActive then
-            colorBg[1], colorBg[2], colorBg[3], colorBg[4]             = unpack(C.accentBgActive)
-            colorBorder[1], colorBorder[2], colorBorder[3], colorBorder[4] = unpack(C.accentBorder)
-            label:SetTextColor(unpack(C.textAccent))
+            colorBg[1], colorBg[2], colorBg[3], colorBg[4]             = unpack(Colors.accentBgActive)
+            colorBorder[1], colorBorder[2], colorBorder[3], colorBorder[4] = unpack(Colors.accentBorder)
+            label:SetTextColor(unpack(Colors.textAccent))
         else
-            colorBg[1], colorBg[2], colorBg[3], colorBg[4]             = unpack(C.controlBg)
-            colorBorder[1], colorBorder[2], colorBorder[3], colorBorder[4] = unpack(C.controlBorder)
-            label:SetTextColor(unpack(C.textGray))
+            colorBg[1], colorBg[2], colorBg[3], colorBg[4]             = unpack(Colors.controlBg)
+            colorBorder[1], colorBorder[2], colorBorder[3], colorBorder[4] = unpack(Colors.controlBorder)
+            label:SetTextColor(unpack(Colors.textGray))
         end
         self:SetBackdropColor(unpack(colorBg))
         self:SetBackdropBorderColor(unpack(colorBorder))

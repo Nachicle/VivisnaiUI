@@ -8,7 +8,7 @@ local VivisnaiUI = _G[ADDON_NAME]
 
 VivisnaiUI.Settings = {}
 local Settings = VivisnaiUI.Settings
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local SIDEBAR_W = 130
 
@@ -66,7 +66,7 @@ function Settings:CreateSettingsWindow()
     sidebar:SetBackdrop({
         bgFile = "Interface/BUTTONS/WHITE8X8",
     })
-    sidebar:SetBackdropColor(unpack(C.tabBarBg))
+    sidebar:SetBackdropColor(unpack(Colors.tabBarBg))
 
     window.sidebar = sidebar
 

@@ -52,7 +52,6 @@ end
 function ActionBars:KB_BindKey(button, keyCombo)
     if not button or not keyCombo then return end
     if InCombatLockdown() then
-        VivisnaiUI:Print(VivisnaiUI.L["keybind_combat"])
         return
     end
     local cmd = self:GetBindingCommand(button.bindActionID)
@@ -65,7 +64,6 @@ end
 function ActionBars:KB_ClearButton(button)
     if not button then return end
     if InCombatLockdown() then
-        VivisnaiUI:Print(VivisnaiUI.L["keybind_combat"])
         return
     end
     local cmd = self:GetBindingCommand(button.bindActionID)
@@ -272,7 +270,6 @@ function ActionBars:ToggleKeybindMode(force)
     if force == nil then want = not self._kbActive else want = force end
     if want == (self._kbActive or false) then return end
     if want and InCombatLockdown() then
-        VivisnaiUI:Print(VivisnaiUI.L["keybind_combat"])
         return
     end
     self._kbActive = want

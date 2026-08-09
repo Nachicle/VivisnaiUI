@@ -232,7 +232,6 @@ function ActionBars:Initialize()
                 ActionBars:HideBlizzardBars()
                 ActionBars:CreateAllBars()
                 ActionBars.initialized = true
-                VivisnaiUI:Print("Action Bars module loaded")
                 -- Paging/keybind diagnostics; output lands in /vuilog.
                 SLASH_VUIPAGE1 = "/vuipage"
                 SlashCmdList["VUIPAGE"] = function()
@@ -1981,11 +1980,9 @@ function ActionBars:RegisterEditModeTools()
     local L = VivisnaiUI.L
     EM:RegisterToolButton("actionbars_add", L["add_bar"], function()
         if InCombatLockdown() then
-            VivisnaiUI:Print(L["actionbars_combat"])
             return
         end
         if #VivisnaiUI:GetProfile().actionBars >= MAX_BARS then
-            VivisnaiUI:Print(L["actionbars_max"] or ("Maximum " .. MAX_BARS .. " bars"))
             return
         end
         local idx = ActionBars:AddBar()

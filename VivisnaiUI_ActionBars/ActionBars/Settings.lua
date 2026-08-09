@@ -195,7 +195,6 @@ Render = function(mountRoot, panel, anchorId)
         Widgets:CreateSectionLine(root)
         Widgets:CreateButton(root, L["remove_bar"], function()
             if InCombatLockdown() then
-                VivisnaiUI:Print(L["actionbars_combat"])
                 return
             end
             local ab = AB()

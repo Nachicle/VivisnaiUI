@@ -13,10 +13,10 @@ function Settings:CreateGeneralPanel(parent)
     local root = Widgets:CreateVLayout(panel, 8)
 
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Theme"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["theme"], 12, Colors.textAccent)
 
     local classColorRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(classColorRow, L["Use class color"])
+    Widgets:CreateLabel(classColorRow, L["use_class_color"])
     Widgets:CreateToggleSwitch(classColorRow, VivisnaiUI:GetProfile().theme.useClassColor, function(on)
         VivisnaiUI:GetProfile().theme.useClassColor = on
         local _, classToken = UnitClass("player")

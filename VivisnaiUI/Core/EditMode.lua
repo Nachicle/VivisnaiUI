@@ -956,7 +956,7 @@ local function BuildPanel()
     aboutBtn:ClearAllPoints()
     aboutBtn:SetPoint("BOTTOMRIGHT", -PAD, 12)
 
-    local profilesBtn = Widgets:CreateButton(p, L["Profiles"], function()
+    local profilesBtn = Widgets:CreateButton(p, L["profiles"], function()
         VivisnaiUI.Settings:OpenModuleWindow("profiles", EditMode.overlay)
     end, 84, 24)
     profilesBtn:ClearAllPoints()

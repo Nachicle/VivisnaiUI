@@ -91,9 +91,9 @@ Render = function(mountRoot, panel)
     -- Active profile
     -- ----------------------------------------------------------------
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Profiles"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["profiles"], 12, Colors.textAccent)
 
-    Widgets:CreateDropdown(root, L["Active profile"], names, active, function(val)
+    Widgets:CreateDropdown(root, L["active_profile"], names, active, function(val)
         Profiles:SwitchTo(val)
         -- Persist the choice: profiles are resolved per-spec on login, so assign
         -- this profile to the current spec, otherwise the switch is lost on reload.
@@ -108,18 +108,18 @@ Render = function(mountRoot, panel)
     -- Create / duplicate
     -- ----------------------------------------------------------------
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Create profile"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["create_profile"], 12, Colors.textAccent)
 
     local createRow = Widgets:CreateHLayout(root, 6)
-    local nameBox = Widgets:CreateEditBox(createRow, 150, L["New profile name"])
-    Widgets:CreateButton(createRow, L["Create"], function()
+    local nameBox = Widgets:CreateEditBox(createRow, 150, L["new_profile_name"])
+    Widgets:CreateButton(createRow, L["create"], function()
         local text = nameBox:GetText()
         local ok = Profiles:Create(text)
         if ok then
             Render()
         end
     end, 80, 22)
-    Widgets:CreateButton(createRow, L["Duplicate active"], function()
+    Widgets:CreateButton(createRow, L["duplicate_active"], function()
         local text = nameBox:GetText()
         local ok = Profiles:Copy(active, text)
         if ok then
@@ -133,7 +133,7 @@ Render = function(mountRoot, panel)
     if not isGlobal then
         local renameRow = Widgets:CreateHLayout(root, 6)
         local renameBox = Widgets:CreateEditBox(renameRow, 150, active)
-        Widgets:CreateButton(renameRow, L["Rename"], function()
+        Widgets:CreateButton(renameRow, L["rename"], function()
             local text = renameBox:GetText()
             local ok = Profiles:Rename(active, text)
             if ok then
@@ -141,7 +141,7 @@ Render = function(mountRoot, panel)
             end
         end, 80, 22)
 
-        Widgets:CreateButton(root, string.format(L["Delete profile %s"], active), function()
+        Widgets:CreateButton(root, string.format(L["delete_profile_confirm"], active), function()
             local ok = Profiles:Delete(active)
             if ok then
                 Render()
@@ -153,17 +153,17 @@ Render = function(mountRoot, panel)
     -- Import / export (portable text strings)
     -- ----------------------------------------------------------------
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Share profile"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["share_profile"], 12, Colors.textAccent)
 
     local shareRow = Widgets:CreateHLayout(root, 6)
-    Widgets:CreateButton(shareRow, L["Export active"], function()
+    Widgets:CreateButton(shareRow, L["export_active"], function()
         local str = Profiles:Export(active)
         if str then
             StaticPopupDialogs["VUI_PROFILE_EXPORT"].text = L["export_popup_text"]
             StaticPopup_Show("VUI_PROFILE_EXPORT", active, nil, { text = str })
         end
     end, 130, 22)
-    Widgets:CreateButton(shareRow, L["Import"], function()
+    Widgets:CreateButton(shareRow, L["import"], function()
         StaticPopupDialogs["VUI_PROFILE_IMPORT"].text = L["import_popup_text"]
         StaticPopup_Show("VUI_PROFILE_IMPORT")
     end, 100, 22)
@@ -172,7 +172,7 @@ Render = function(mountRoot, panel)
     -- Per-spec assignment (current character)
     -- ----------------------------------------------------------------
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Spec assignments"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["spec_assignments"], 12, Colors.textAccent)
     Widgets:CreateLabel(root, L["spec_assign_hint"])
 
     local numSpecs = GetNumSpecializations and GetNumSpecializations() or 0

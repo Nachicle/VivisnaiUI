@@ -39,13 +39,13 @@ end
 
 -- Localized "text format" dropdown (Value / Percent / Both) bound to a config key.
 local function TextFormatDropdown(L, current, onPick)
-    local labels = { VALUE = L["Value"], PERCENT = L["Percent"], BOTH = L["Both"] }
+    local labels = { VALUE = L["value"], PERCENT = L["percent"], BOTH = L["both"] }
     local list, labelToToken = {}, {}
     for _, t in ipairs({ "VALUE", "PERCENT", "BOTH" }) do
         list[#list + 1] = labels[t]
         labelToToken[labels[t]] = t
     end
-    Widgets:CreateDropdown(root, L["Text format"], list, labels[current] or labels.VALUE, function(label)
+    Widgets:CreateDropdown(root, L["text_format"], list, labels[current] or labels.VALUE, function(label)
         onPick(labelToToken[label] or "VALUE")
     end)
 end
@@ -78,135 +78,135 @@ Render = function(mountRoot, panel, anchorId)
     -- ============================== Layout ==============================
     -- Frame-wide geometry: shared by both bars, so it doesn't belong to any
     -- single element below.
-    Widgets:CreateLabel(root, L["Layout"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["layout"], 12, Colors.textAccent)
 
     local mrRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(mrRow, L["Mirror (name on right)"])
+    Widgets:CreateLabel(mrRow, L["mirror_name_on_right"])
     Widgets:CreateToggleSwitch(mrRow, uc.mirror == true, function(on) uc.mirror = on; Apply() end)
 
-    Widgets:CreateLabel(root, L["Width"])
+    Widgets:CreateLabel(root, L["width"])
     Widgets:CreateSlider(root, 80, 400, uc.width, function(v) uc.width = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Spacing"])
+    Widgets:CreateLabel(root, L["spacing"])
     Widgets:CreateSlider(root, 0, 10, uc.spacing, function(v) uc.spacing = v; Apply() end, 320)
 
     -- ============================== Unit name ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Unit name"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["unit_name"], 12, Colors.textAccent)
 
     local snRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(snRow, L["Show name"])
+    Widgets:CreateLabel(snRow, L["show_name"])
     Widgets:CreateToggleSwitch(snRow, uc.showName ~= false, function(on) uc.showName = on; Apply() end)
 
-    Widgets:CreateLabel(root, L["Font size"])
+    Widgets:CreateLabel(root, L["font_size"])
     Widgets:CreateSlider(root, 6, 22, uc.nameFontSize, function(v) uc.nameFontSize = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Name offset X"])
+    Widgets:CreateLabel(root, L["name_offset_x"])
     Widgets:CreateSlider(root, -100, 100, uc.nameOffsetX, function(v) uc.nameOffsetX = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Name offset Y"])
+    Widgets:CreateLabel(root, L["name_offset_y"])
     Widgets:CreateSlider(root, -50, 50, uc.nameOffsetY, function(v) uc.nameOffsetY = v; Apply() end, 320)
 
     -- ============================== Health text ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Health text"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["health_text"], 12, Colors.textAccent)
 
     local shRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(shRow, L["Show health text"])
+    Widgets:CreateLabel(shRow, L["show_health_text"])
     Widgets:CreateToggleSwitch(shRow, uc.showHealthText ~= false, function(on) uc.showHealthText = on; Apply() end)
 
     TextFormatDropdown(L, uc.healthTextFormat, function(t) uc.healthTextFormat = t; Apply() end)
 
-    Widgets:CreateLabel(root, L["Font size"])
+    Widgets:CreateLabel(root, L["font_size"])
     Widgets:CreateSlider(root, 6, 22, uc.healthFontSize, function(v) uc.healthFontSize = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Health offset X"])
+    Widgets:CreateLabel(root, L["health_offset_x"])
     Widgets:CreateSlider(root, -100, 100, uc.healthOffsetX, function(v) uc.healthOffsetX = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Health offset Y"])
+    Widgets:CreateLabel(root, L["health_offset_y"])
     Widgets:CreateSlider(root, -50, 50, uc.healthOffsetY, function(v) uc.healthOffsetY = v; Apply() end, 320)
 
     -- ============================== Health bar ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Health bar"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["health_bar"], 12, Colors.textAccent)
 
-    Widgets:CreateLabel(root, L["Health height"])
+    Widgets:CreateLabel(root, L["health_height"])
     Widgets:CreateSlider(root, 10, 50, uc.healthHeight, function(v) uc.healthHeight = v; Apply() end, 320)
 
     local chRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(chRow, L["Color health by class"])
+    Widgets:CreateLabel(chRow, L["color_health_by_class"])
     Widgets:CreateToggleSwitch(chRow, uc.classColorHealth, function(on) uc.classColorHealth = on; Apply() end)
 
     -- ============================== Power bar ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Power bar"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["power_bar"], 12, Colors.textAccent)
 
     local pwRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(pwRow, L["Show power bar"])
+    Widgets:CreateLabel(pwRow, L["show_power_bar"])
     Widgets:CreateToggleSwitch(pwRow, uc.showPower ~= false, function(on) uc.showPower = on; Apply() end)
 
-    Widgets:CreateLabel(root, L["Power height"])
+    Widgets:CreateLabel(root, L["power_height"])
     Widgets:CreateSlider(root, 2, 20, uc.powerHeight, function(v) uc.powerHeight = v; Apply() end, 320)
 
     -- ============================== Role icon ==============================
     -- Only ever shows on the player frame (see UnitFrames.lua:LayoutName).
     if selectedUnit == "player" then
         Widgets:CreateSectionLine(root)
-        Widgets:CreateLabel(root, L["Role icon"], 12, Colors.textAccent)
+        Widgets:CreateLabel(root, L["role_icon"], 12, Colors.textAccent)
 
         local riRow = Widgets:CreateHLayout(root, 10)
-        Widgets:CreateLabel(riRow, L["Show role icon"])
+        Widgets:CreateLabel(riRow, L["unitframes_show_role_icon"])
         Widgets:CreateToggleSwitch(riRow, uc.showRoleIcon ~= false, function(on) uc.showRoleIcon = on; Apply() end)
 
-        Widgets:CreateLabel(root, L["Role icon size"])
+        Widgets:CreateLabel(root, L["role_icon_size"])
         Widgets:CreateSlider(root, 8, 32, uc.roleIconSize, function(v) uc.roleIconSize = v; Apply() end, 320)
 
         -- ============================== Leader icon ==============================
         -- Player-only as well: it marks YOU as the group leader.
         Widgets:CreateSectionLine(root)
-        Widgets:CreateLabel(root, L["Leader icon"], 12, Colors.textAccent)
+        Widgets:CreateLabel(root, L["leader_icon"], 12, Colors.textAccent)
 
         local liRow = Widgets:CreateHLayout(root, 10)
-        Widgets:CreateLabel(liRow, L["Show leader icon"])
+        Widgets:CreateLabel(liRow, L["unitframes_show_leader_icon"])
         Widgets:CreateToggleSwitch(liRow, uc.showLeaderIcon ~= false, function(on) uc.showLeaderIcon = on; Apply() end)
 
-        Widgets:CreateLabel(root, L["Leader icon size"])
+        Widgets:CreateLabel(root, L["leader_icon_size"])
         Widgets:CreateSlider(root, 8, 32, uc.leaderIconSize, function(v) uc.leaderIconSize = v; Apply() end, 320)
 
         -- ============================== State icons ==============================
         -- Resting and combat are player-only states sharing ONE slot (same size,
         -- same offset, never both at once), so they share a section too.
         Widgets:CreateSectionLine(root)
-        Widgets:CreateLabel(root, L["State icons"], 12, Colors.textAccent)
+        Widgets:CreateLabel(root, L["state_icons"], 12, Colors.textAccent)
 
         local restRow = Widgets:CreateHLayout(root, 10)
-        Widgets:CreateLabel(restRow, L["Show rest icon"])
+        Widgets:CreateLabel(restRow, L["show_rest_icon"])
         Widgets:CreateToggleSwitch(restRow, uc.showRestIcon ~= false, function(on) uc.showRestIcon = on; Apply() end)
 
         local combatRow = Widgets:CreateHLayout(root, 10)
-        Widgets:CreateLabel(combatRow, L["Show combat icon"])
+        Widgets:CreateLabel(combatRow, L["show_combat_icon"])
         Widgets:CreateToggleSwitch(combatRow, uc.showCombatIcon ~= false, function(on) uc.showCombatIcon = on; Apply() end)
 
         -- Sizes the shared slot; both icons fill it.
-        Widgets:CreateLabel(root, L["Rest icon size"])
+        Widgets:CreateLabel(root, L["rest_icon_size"])
         Widgets:CreateSlider(root, 8, 48, uc.restIconSize or 14, function(v) uc.restIconSize = v; Apply() end, 320)
 
         -- Offsets are from the health bar's LEFT edge, independent of the name.
         -- Ranged well past the frame itself (which caps at 400 wide) so the Z's can
         -- be parked anywhere around it, not just inside the bar.
-        Widgets:CreateLabel(root, L["Rest offset X"])
+        Widgets:CreateLabel(root, L["rest_offset_x"])
         Widgets:CreateSlider(root, -400, 400, uc.restOffsetX or 0, function(v) uc.restOffsetX = v; Apply() end, 320)
 
-        Widgets:CreateLabel(root, L["Rest offset Y"])
+        Widgets:CreateLabel(root, L["rest_offset_y"])
         Widgets:CreateSlider(root, -200, 200, uc.restOffsetY or 0, function(v) uc.restOffsetY = v; Apply() end, 320)
     end
 
     -- ============================== Raid marker ==============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Raid marker"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["raid_marker"], 12, Colors.textAccent)
 
     local rmRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(rmRow, L["Show raid marker"])
+    Widgets:CreateLabel(rmRow, L["show_raid_marker"])
     Widgets:CreateToggleSwitch(rmRow, uc.showRaidMarker ~= false, function(on) uc.showRaidMarker = on; Apply() end)
 
     -- No size slider: the icon scales itself to 80% of the health bar's height
@@ -214,8 +214,8 @@ Render = function(mountRoot, panel, anchorId)
 
     -- The side is now relative to the NAME, not to the bar's edges -- hence the
     -- renamed key (see UF.DEFAULTS) and the reworded label.
-    local sideLabels = { LEFT = L["Left"], RIGHT = L["Right"] }
-    Widgets:CreateDropdown(root, L["Raid marker side (of the name)"],
+    local sideLabels = { LEFT = L["left"], RIGHT = L["right"] }
+    Widgets:CreateDropdown(root, L["raid_marker_side"],
         { sideLabels.LEFT, sideLabels.RIGHT },
         sideLabels[uc.raidMarkerNameSide] or sideLabels.LEFT,
         function(label)
@@ -229,10 +229,10 @@ Render = function(mountRoot, panel, anchorId)
     -- Hides ALL THREE default Blizzard frames at once, so this stays a single
     -- shared toggle rather than a per-unit one -- reachable from any panel.
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["General"], 12, Colors.textAccent)
+    Widgets:CreateLabel(root, L["general"], 12, Colors.textAccent)
 
     local hbRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(hbRow, L["Hide Blizzard frames"])
+    Widgets:CreateLabel(hbRow, L["hide_blizzard_frames"])
     Widgets:CreateToggleSwitch(hbRow, c.hideBlizzard, function(on)
         c.hideBlizzard = on
         -- Enabling hides them now; disabling only restores after a /reload.
@@ -250,6 +250,6 @@ end
 
 Settings:RegisterModulePanel({
     id     = "unitframes",
-    name   = VivisnaiUI.L["Unit Frames"],
+    name   = VivisnaiUI.L["unit_frames"],
     render = Render,
 })

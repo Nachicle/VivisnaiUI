@@ -1022,8 +1022,8 @@ function GF:CreateHeader()
     header._vuiEditFootprint = function() return GF:EditFootprint() end
 
     Anchors:Register("GroupFrames:header", header, {
-        label    = L["Group Frames"],
-        category = L["Group Frames"],
+        label    = L["group_frames"],
+        category = L["group_frames"],
     })
     return header
 end

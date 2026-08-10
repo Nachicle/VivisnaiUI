@@ -645,7 +645,7 @@ function UF:CreateUnitFrame(unit)
     -- Publish to the shared anchor pool so frames can anchor to each other.
     Anchors:Register("UnitFrames:" .. unit, f, {
         label    = L[UNIT_LABEL_KEY[unit]] or unit,
-        category = L["Unit Frames"],
+        category = L["unit_frames"],
     })
     return f
 end

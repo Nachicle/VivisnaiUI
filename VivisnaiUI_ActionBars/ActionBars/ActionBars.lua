@@ -559,6 +559,19 @@ function ActionBars:DestroyBar(bar)
         VivisnaiUI.Anchors:Unregister("ActionBars:" .. bar.barIndex)
     end
 
+    -- Release the keys this bar had claimed. Frames can never actually be
+    -- destroyed in WoW -- everything below only hides and reparents them -- so
+    -- without this the retired bar goes on owning live override bindings that
+    -- still point at its own (now orphaned) buttons. The replacement bar then
+    -- binds the same keys, and which of the two CLICK bindings wins is anyone's
+    -- guess: that's how a keybind ended up firing the orphan's stale `action`
+    -- (page 1, ground abilities) while the mouse hit the live, correctly paged
+    -- button. Bars are rebuilt on every profile switch and twice on login, so
+    -- this is the normal path, not an edge case.
+    if not InCombatLockdown() then
+        ClearOverrideBindings(bar)
+    end
+
     -- Stop and clean up all child button frames
     local children = { bar:GetChildren() }
     for _, child in ipairs(children) do
@@ -790,6 +803,34 @@ end
 local BAR1_PAGE_DRIVER =
     "[bonusbar:5] 11; [bonusbar:4] 10; [bonusbar:3] 9; [bonusbar:2] 8; [bonusbar:1] 7; 1"
 
+-- The body that re-points bar 1's twelve buttons at `page`, run inside the
+-- restricted environment. Frame handles are pulled from the header's frame refs
+-- on every run rather than cached in a snippet global: a global set by Execute is
+-- only visible to later snippets if nothing has reset the header's environment,
+-- and when it isn't, the handler silently pages nothing -- which is exactly the
+-- bug this replaced (state-page correct at 11, every `action` still 1-12).
+--
+-- `page` arrives from the state driver as a STRING; the arithmetic below coerces
+-- it. Done deliberately instead of tonumber(), which keeps the snippet to plain
+-- operators and off the restricted environment's function whitelist entirely.
+local PAGE_APPLY_BODY = [[
+    for i = 1, 12 do
+        local b = self:GetFrameRef("btn" .. i)
+        if b then
+            b:SetAttribute("action", (page - 1) * 12 + i)
+        end
+    end
+]]
+
+-- Driven by the state driver: `newstate` is the page it just resolved to.
+local ONSTATE_PAGE_SNIPPET = "local page = newstate or 1\n" .. PAGE_APPLY_BODY
+
+-- Run by hand after (re)wiring the refs, reading the page the driver already
+-- settled on. RegisterStateDriver only invokes _onstate-page when the value
+-- CHANGES, so re-registering while already mounted/shifted fires nothing and
+-- would leave freshly built buttons stuck on page 1.
+local REAPPLY_PAGE_SNIPPET = "local page = self:GetAttribute('state-page') or 1\n" .. PAGE_APPLY_BODY
+
 -- Secure paging for bar 1: a SecureHandlerStateTemplate header swaps each button's
 -- `action` attribute in the restricted environment when the bonus-bar state
 -- changes. Because this runs securely, clicks/keybinds follow forms/stealth/
@@ -804,29 +845,16 @@ function ActionBars:SetupBar1Pager(bar)
     local pager = self._pager
     if not pager then
         pager = CreateFrame("Frame", "VivisnaiUIBar1Pager", UIParent, "SecureHandlerStateTemplate")
-        pager:SetAttribute("_onstate-page", [[
-            local page = tonumber(newstate) or 1
-            for i = 1, 12 do
-                local b = buttons and buttons[i]
-                if b then
-                    b:SetAttribute("action", (page - 1) * 12 + i)
-                end
-            end
-        ]])
+        pager:SetAttribute("_onstate-page", ONSTATE_PAGE_SNIPPET)
         self._pager = pager
     end
 
     for i = 1, 12 do
         pager:SetFrameRef("btn" .. i, bar.buttons[i])
     end
-    pager:Execute([[
-        buttons = newtable()
-        for i = 1, 12 do
-            buttons[i] = self:GetFrameRef("btn" .. i)
-        end
-    ]])
-    -- (Re)assert the driver; it evaluates immediately, setting the current page.
+    -- (Re)assert the driver, then apply whatever page it resolved to.
     RegisterStateDriver(pager, "page", BAR1_PAGE_DRIVER)
+    pager:Execute(REAPPLY_PAGE_SNIPPET)
 end
 
 -- Mirror the current page on bar 1's VISUAL side. The secure `action` attribute
@@ -853,6 +881,19 @@ function ActionBars:ApplyBar1Page()
         -- the next state change -- so a keybind/click fired the page-1 ground action
         -- ("you are mounted") while skyriding. This is purely the visual mirror now.
         self:UpdateActionButton(button)
+    end
+
+    -- Belt-and-braces for the secure side, and NOT a repeat of the stale-write
+    -- mistake above: this re-runs the pager's own snippet, which reads the page
+    -- from the header's `state-page` attribute. The source is the state driver
+    -- itself, so it cannot disagree with [bonusbar:N] the way GetBonusBarOffset()
+    -- could -- at worst it rewrites the value already there. It exists because a
+    -- missed _onstate-page leaves the buttons silently on page 1 with correct
+    -- icons, which is invisible until an ability fires from the wrong slot.
+    -- Execute is protected, hence out of combat only; in combat the state driver
+    -- is the only path, which is what it's there for.
+    if self._pager and not InCombatLockdown() then
+        self._pager:Execute(REAPPLY_PAGE_SNIPPET)
     end
 end
 
@@ -1057,13 +1098,26 @@ function ActionBars:SetButtonBorderColor(button, color)
     Border:SetColor(button.borderFrame, color[1], color[2], color[3], color[4] or 1)
 end
 
+-- Buttons must be globally NAMED (an override binding is a "CLICK <name>:<button>"
+-- string, so a nameless button can't take a keybind at all) but that name must
+-- never be reused. DestroyBar can only hide and reparent a retired button -- WoW
+-- has no way to destroy a frame -- so a rebuilt bar leaves its predecessors alive,
+-- and handing the new buttons the same names leaves two live frames answering to
+-- each one. A keybind then resolves to whichever the client registered first,
+-- which is the orphan, still holding the `action` it had when it was retired.
+-- Serialising the names keeps every binding pointing at a frame that is actually
+-- on screen.
+local buttonSerial = 0
+
 function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
     -- A CheckButton (not a plain Button), like real action buttons and every action
     -- bar addon: Blizzard's SpellFlyout (mage portals, dungeon-teleport flyouts, ...)
     -- calls CheckButton API on the owning button (e.g. SetChecked while the flyout is
     -- open). On a plain Button those methods are nil -> "attempt to call a nil value"
     -- in SpellFlyout.lua when toggling a flyout action.
-    local button = CreateFrame("CheckButton", "VivisnaiUIActionButton" .. actionID, bar, "SecureActionButtonTemplate, BackdropTemplate")
+    buttonSerial = buttonSerial + 1
+    local buttonName = string.format("VivisnaiUIActionButton%dv%d", actionID, buttonSerial)
+    local button = CreateFrame("CheckButton", buttonName, bar, "SecureActionButtonTemplate, BackdropTemplate")
     local sz = config.buttonSize
     local sh = ButtonHeight(config)
     -- Border thickness (px), clamped so it never exceeds the button. Drawn INSIDE the

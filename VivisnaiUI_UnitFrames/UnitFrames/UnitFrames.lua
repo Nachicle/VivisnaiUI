@@ -981,16 +981,14 @@ function UF:Layout()
     end
 end
 
--- Re-anchor only (pool changed: a target frame appeared/was recreated).
+-- The pool changed: a frame we anchor to appeared, was recreated, or RESIZED. A
+-- full re-style rather than a bare re-anchor, because a matchSize frame sizes its
+-- BARS from the target's height (see StyleFrame) -- re-applying the point alone
+-- would resize the box and leave the bars behind. Layout defers itself in combat,
+-- so a mid-fight resize still lands on the way out.
 function UF:OnAnchorsChanged()
-    if not self.frames or InCombatLockdown() then return end
-    local c = cfg()
-    for _, unit in ipairs(UNITS) do
-        local f, uc = self.frames[unit], c.units[unit]
-        if f and uc and (uc.anchorTo or "screen") ~= "screen" then
-            Anchors:ApplyPoint(f, uc, "UnitFrames:" .. unit)
-        end
-    end
+    if not self.frames then return end
+    self:Layout()
 end
 
 -- ============================================================

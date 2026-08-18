@@ -456,7 +456,8 @@ function RB:Layout()
         if def.LayoutInner then def:LayoutInner(self, w, h) end
     end
 
-    f:SetSize(w, math.max(total, 1))
+    local h = math.max(total, 1)
+    f:SetSize(w, h)
     -- "screen" -> UIParent, or any pool frame (e.g. an action bar). Cycle-guarded.
     VivisnaiUI.Anchors:ApplyPoint(f, c, "ResourceBars:frame")
 
@@ -469,6 +470,16 @@ function RB:Layout()
         if wgt.text then
             wgt.text:SetFont(Fonts:Regular(), c.fontSize, "OUTLINE")
         end
+    end
+
+    -- The unit frames flank this stack and equalise their height with it, so our own
+    -- resize has to reach them -- nothing else tells them the stack got taller.
+    -- Fired last, and only when the size ACTUALLY changed, after recording it: the
+    -- pool callback runs this Layout again, and an unconditional notify would
+    -- recurse forever. The re-entrant pass measures the same size and stops there.
+    if self._notifiedW ~= w or self._notifiedH ~= h then
+        self._notifiedW, self._notifiedH = w, h
+        VivisnaiUI.Anchors:NotifyResized("ResourceBars:frame")
     end
 end
 

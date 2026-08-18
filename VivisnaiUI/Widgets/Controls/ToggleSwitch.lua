@@ -5,7 +5,7 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 function Widgets:CreateToggleSwitch(parent, state, onChanged)
     local TRACK_W, TRACK_H = 40, 20
@@ -30,7 +30,7 @@ function Widgets:CreateToggleSwitch(parent, state, onChanged)
     local glow = track:CreateTexture(nil, "ARTWORK", nil, 1)
     glow:SetSize(KNOB_SIZE + 6, KNOB_SIZE + 6)
     glow:SetPoint("CENTER", knob, "CENTER")
-    glow:SetColorTexture(unpack(C.sliderFill))
+    glow:SetColorTexture(unpack(Colors.sliderFill))
     glow:Hide()
 
     track._state = state
@@ -38,18 +38,18 @@ function Widgets:CreateToggleSwitch(parent, state, onChanged)
 
     local function ApplyVisual(on)
         if on then
-            track:SetBackdropColor(unpack(C.accentBgActive))
-            track:SetBackdropBorderColor(unpack(C.accentBorder))
+            track:SetBackdropColor(unpack(Colors.accentBgActive))
+            track:SetBackdropBorderColor(unpack(Colors.accentBorder))
             knob:ClearAllPoints()
             knob:SetPoint("LEFT", track, "LEFT", 3 + KNOB_TRAVEL, 0)
-            knob:SetColorTexture(unpack(C.accent))
+            knob:SetColorTexture(unpack(Colors.accent))
             glow:Show()
         else
-            track:SetBackdropColor(unpack(C.controlBg))
-            track:SetBackdropBorderColor(unpack(C.tabBorder))
+            track:SetBackdropColor(unpack(Colors.background))
+            track:SetBackdropBorderColor(unpack(Colors.border))
             knob:ClearAllPoints()
             knob:SetPoint("LEFT", track, "LEFT", 3, 0)
-            knob:SetColorTexture(unpack(C.sliderThumbOff))
+            knob:SetColorTexture(unpack(Colors.gray))
             glow:Hide()
         end
     end
@@ -80,12 +80,12 @@ function Widgets:CreateToggleSwitch(parent, state, onChanged)
     end)
     track:SetScript("OnEnter", function(self)
         if not self._state then
-            self:SetBackdropBorderColor(unpack(C.accentHover))
+            self:SetBackdropBorderColor(unpack(Colors.accentHover))
         end
     end)
     track:SetScript("OnLeave", function(self)
         if not self._state then
-            self:SetBackdropBorderColor(unpack(C.tabBorder))
+            self:SetBackdropBorderColor(unpack(Colors.border))
         end
     end)
 

@@ -6,10 +6,10 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local EBON_MIGHT_IDS   = { 395296, 395152 }
-local EBON_MIGHT_COLOR = C.HexToColor("#C7A14A") -- bronze (Augmentation)
+local EBON_MIGHT_COLOR = Colors:HexToColor("#C7A14A") -- bronze (Augmentation)
 -- Reference "full" duration: 100% = this many seconds, so a fresh cast only
 -- partially fills it and extending Ebon Might fills it toward the cap (instead of
 -- snapping to full on every refresh). Tweak to your real max duration.
@@ -25,9 +25,12 @@ RB:RegisterBar({
         esES = { ["ebon_might"] = "Poderío de ébano" },
     },
 
-    defaults = { show = true, height = 8, showText = true },
+    -- `weight` is this bar's share of the stack height, relative to the other bars.
+    defaults = { show = true, weight = 8, showText = true },
 
-    settings = { heightMin = 4, heightMax = 24, hasText = true },
+    settings = { hasText = true },
+
+    color = EBON_MIGHT_COLOR,
 
     IsAvailable = function(self, ctx)
         return ctx.class == "EVOKER" and ctx.specIndex == 3

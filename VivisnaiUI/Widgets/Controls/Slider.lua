@@ -5,7 +5,7 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local Fonts = VivisnaiUI.Fonts
 
 function Widgets:CreateSlider(parent, minVal, maxVal, currentVal, onChanged, width)
@@ -26,18 +26,18 @@ function Widgets:CreateSlider(parent, minVal, maxVal, currentVal, onChanged, wid
     leftBtn:SetSize(20, 20)
     leftBtn:SetPoint("LEFT", container, "LEFT", 0, 0)
     leftBtn:SetBackdrop(backdrop)
-    leftBtn:SetBackdropColor(unpack(C.controlBg))
-    leftBtn:SetBackdropBorderColor(unpack(C.controlBorder))
+    leftBtn:SetBackdropColor(unpack(Colors.background))
+    leftBtn:SetBackdropBorderColor(unpack(Colors.border))
     local leftTxt = leftBtn:CreateFontString(nil, "OVERLAY")
     leftTxt:SetFont(Fonts:Regular(), 12, "OUTLINE")
     leftTxt:SetPoint("CENTER", 0, 1)
     leftTxt:SetText("<")
-    leftTxt:SetTextColor(unpack(C.textAccent))
+    leftTxt:SetTextColor(unpack(Colors.textAccent))
     leftBtn:SetScript("OnEnter", function(self)
-        self:SetBackdropBorderColor(unpack(C.accentBorder))
+        self:SetBackdropBorderColor(unpack(Colors.accentBorder))
     end)
     leftBtn:SetScript("OnLeave", function(self)
-        self:SetBackdropBorderColor(unpack(C.controlBorder))
+        self:SetBackdropBorderColor(unpack(Colors.border))
     end)
 
     -- Slider track
@@ -46,8 +46,8 @@ function Widgets:CreateSlider(parent, minVal, maxVal, currentVal, onChanged, wid
     slider:SetSize(220, 16)
     slider:SetPoint("LEFT", leftBtn, "RIGHT", 4, 0)
     slider:SetBackdrop(backdrop)
-    slider:SetBackdropColor(unpack(C.windowBg))
-    slider:SetBackdropBorderColor(unpack(C.controlBorderDark))
+    slider:SetBackdropColor(unpack(Colors.background))
+    slider:SetBackdropBorderColor(unpack(Colors.border))
     slider:SetMinMaxValues(minVal, maxVal)
     slider:SetValue(currentVal)
     slider:SetValueStep(1)
@@ -56,14 +56,14 @@ function Widgets:CreateSlider(parent, minVal, maxVal, currentVal, onChanged, wid
     -- Thumb texture
     local thumb = slider:CreateTexture(nil, "ARTWORK")
     thumb:SetSize(12, 12)
-    thumb:SetColorTexture(unpack(C.accent))
+    thumb:SetColorTexture(unpack(Colors.accent))
     slider:SetThumbTexture(thumb)
 
     -- Fill bar
     local fill = slider:CreateTexture(nil, "ARTWORK", nil, -1)
     fill:SetPoint("LEFT", slider, "LEFT", 2, 0)
     fill:SetHeight(10)
-    fill:SetColorTexture(unpack(C.sliderFill))
+    fill:SetColorTexture(unpack(Colors.sliderFill))
 
     local function UpdateFill()
         local val = slider:GetValue()
@@ -77,18 +77,18 @@ function Widgets:CreateSlider(parent, minVal, maxVal, currentVal, onChanged, wid
     rightBtn:SetSize(20, 20)
     rightBtn:SetPoint("LEFT", slider, "RIGHT", 4, 0)
     rightBtn:SetBackdrop(backdrop)
-    rightBtn:SetBackdropColor(unpack(C.controlBg))
-    rightBtn:SetBackdropBorderColor(unpack(C.controlBorder))
+    rightBtn:SetBackdropColor(unpack(Colors.background))
+    rightBtn:SetBackdropBorderColor(unpack(Colors.border))
     local rightTxt = rightBtn:CreateFontString(nil, "OVERLAY")
     rightTxt:SetFont(Fonts:Regular(), 12, "OUTLINE")
     rightTxt:SetPoint("CENTER", 0, 1)
     rightTxt:SetText(">")
-    rightTxt:SetTextColor(unpack(C.textAccent))
+    rightTxt:SetTextColor(unpack(Colors.textAccent))
     rightBtn:SetScript("OnEnter", function(self)
-        self:SetBackdropBorderColor(unpack(C.accentBorder))
+        self:SetBackdropBorderColor(unpack(Colors.accentBorder))
     end)
     rightBtn:SetScript("OnLeave", function(self)
-        self:SetBackdropBorderColor(unpack(C.controlBorder))
+        self:SetBackdropBorderColor(unpack(Colors.border))
     end)
 
     -- Editable value box
@@ -96,10 +96,10 @@ function Widgets:CreateSlider(parent, minVal, maxVal, currentVal, onChanged, wid
     editBox:SetSize(48, 20)
     editBox:SetPoint("LEFT", rightBtn, "RIGHT", 6, 0)
     editBox:SetBackdrop(backdrop)
-    editBox:SetBackdropColor(unpack(C.controlBgDark))
-    editBox:SetBackdropBorderColor(unpack(C.controlBorder))
+    editBox:SetBackdropColor(unpack(Colors.background))
+    editBox:SetBackdropBorderColor(unpack(Colors.border))
     editBox:SetFont(Fonts:Regular(), 11, "OUTLINE")
-    editBox:SetTextColor(unpack(C.textAccent))
+    editBox:SetTextColor(unpack(Colors.textAccent))
     editBox:SetJustifyH("CENTER")
     editBox:SetAutoFocus(false)
     editBox:SetNumeric(false)
@@ -108,19 +108,19 @@ function Widgets:CreateSlider(parent, minVal, maxVal, currentVal, onChanged, wid
     editBox:SetTextInsets(4, 4, 0, 0)
 
     editBox:SetScript("OnEnter", function(self)
-        self:SetBackdropBorderColor(unpack(C.accentBorder))
+        self:SetBackdropBorderColor(unpack(Colors.accentBorder))
     end)
     editBox:SetScript("OnLeave", function(self)
         if not self:HasFocus() then
-            self:SetBackdropBorderColor(unpack(C.controlBorder))
+            self:SetBackdropBorderColor(unpack(Colors.border))
         end
     end)
     editBox:SetScript("OnEditFocusGained", function(self)
-        self:SetBackdropBorderColor(unpack(C.accentBorder))
+        self:SetBackdropBorderColor(unpack(Colors.accentBorder))
         self:HighlightText()
     end)
     editBox:SetScript("OnEditFocusLost", function(self)
-        self:SetBackdropBorderColor(unpack(C.controlBorder))
+        self:SetBackdropBorderColor(unpack(Colors.border))
         local num = tonumber(self:GetText())
         if num then
             num = math.floor(num + 0.5)

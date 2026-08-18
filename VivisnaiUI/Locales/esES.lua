@@ -10,26 +10,26 @@ VivisnaiUI:RegisterLocale("esES", {
 
 
     -- Settings window
-    ["VivisnaiUI Settings"] = "VivisnaiUI Ajustes",
+    ["settings_title"] = "VivisnaiUI Ajustes",
     -- General tab
-    ["General"] = "General",
-    ["Theme"] = "Tema",
-    ["Use class color"] = "Usar color de clase",
+    ["general"] = "General",
+    ["theme"] = "Tema",
+    ["use_class_color"] = "Usar color de clase",
 
     -- Profiles tab
-    ["Profiles"] = "Perfiles",
-    ["Active profile"] = "Perfil activo",
-    ["Create profile"] = "Crear perfil",
-    ["New profile name"] = "Nombre del nuevo perfil",
-    ["Create"] = "Crear",
-    ["Duplicate active"] = "Duplicar activo",
-    ["Rename"] = "Renombrar",
-    ["Delete profile %s"] = "Eliminar perfil '%s'",
-    ["Spec assignments"] = "Asignación por spec",
+    ["profiles"] = "Perfiles",
+    ["active_profile"] = "Perfil activo",
+    ["create_profile"] = "Crear perfil",
+    ["new_profile_name"] = "Nombre del nuevo perfil",
+    ["create"] = "Crear",
+    ["duplicate_active"] = "Duplicar activo",
+    ["rename"] = "Renombrar",
+    ["delete_profile_confirm"] = "Eliminar perfil '%s'",
+    ["spec_assignments"] = "Asignación por spec",
     ["spec_assign_hint"] = "Asigna un perfil a cada spec. El * marca tu spec actual. Al cambiar de spec se carga su perfil automáticamente.",
-    ["Share profile"] = "Compartir perfil",
-    ["Export active"] = "Exportar activo",
-    ["Import"] = "Importar",
+    ["share_profile"] = "Compartir perfil",
+    ["export_active"] = "Exportar activo",
+    ["import"] = "Importar",
     ["export_popup_text"] = "Perfil '%s' - copia esta cadena para compartirlo:",
     ["import_popup_text"] = "Pega una cadena de perfil y acepta para importarlo:",
 

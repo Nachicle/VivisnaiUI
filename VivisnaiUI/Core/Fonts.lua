@@ -1,11 +1,11 @@
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 
-local FONTS_BASE_PATH = "Interface\\AddOns\\VivisnaiUI\\Assets\\Fonts\\"
-local LOAD_FONTS_RETRY_DELAY = 1
-
 VivisnaiUI.Fonts = {}
 local Fonts = VivisnaiUI.Fonts
+
+local FONTS_BASE_PATH = "Interface\\AddOns\\VivisnaiUI\\Assets\\Fonts\\"
+local LOAD_FONTS_RETRY_DELAY = 1
 
 local FontFiles = {
     Regular  = FONTS_BASE_PATH .. "InterRegular.ttf",
@@ -13,28 +13,23 @@ local FontFiles = {
 }
 local fontsLoaded = false
 
-local testFontString
-local function GetTestFontString()
-    if testFontString then
-        return testFontString
-    end
-
+local function CreateTestFontString()
     local holder = CreateFrame("Frame", nil, UIParent)
     holder:SetPoint("CENTER")
     holder:SetSize(1, 1)
     holder:SetAlpha(0)
     holder:Show()
 
-    testFontString = holder:CreateFontString(nil, "OVERLAY")
-    testFontString:SetAllPoints(holder)
-    testFontString:SetFont(STANDARD_TEXT_FONT, 12)
-    testFontString:SetText(".")
+    local fontString = holder:CreateFontString(nil, "OVERLAY")
+    fontString:SetAllPoints(holder)
+    fontString:SetFont(STANDARD_TEXT_FONT, 12)
+    fontString:SetText(".")
 
-    return testFontString
+    return fontString
 end
 
 local function VerifyFonts()
-    local fontString = GetTestFontString()
+    local fontString = CreateTestFontString()
     local allFontsLoaded = true
 
     for _, path in pairs(FontFiles) do

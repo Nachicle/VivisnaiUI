@@ -14,7 +14,7 @@ local VivisnaiUI = _G[ADDON_NAME]
 local SUBADDON_NAME = "VivisnaiUI_ResourceBars"
 
 local Config = VivisnaiUI.Config
-local C      = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local Border = VivisnaiUI.Border
 local Fonts  = VivisnaiUI.Fonts
 
@@ -31,6 +31,11 @@ RB.FLAT = FLAT
 -- bar via bars[id].pipSpacing; this is the value a bar seeds its defaults with.
 local DEFAULT_PIP_SPACING = 3
 RB.DEFAULT_PIP_SPACING = DEFAULT_PIP_SPACING
+
+-- Share of the stack height a bar takes when it declares none. Weights are relative
+-- (see BarWeight), so the number itself only matters next to the other bars'.
+local DEFAULT_WEIGHT = 10
+RB.DEFAULT_WEIGHT = DEFAULT_WEIGHT
 
 -- ============================================================
 -- Config
@@ -49,6 +54,10 @@ RB.DEFAULTS = {
     relativePoint     = "TOP",          -- point on the target frame
     matchSize         = true,           -- equalise width with the anchor target
     width             = 220,
+    -- Height of the WHOLE stack, spacing included. The visible bars share it out by
+    -- weight (see Layout), so the block always occupies exactly this much room no
+    -- matter how many bars the current spec puts in it.
+    height            = 24,
     spacing           = 1,
     fontSize          = 14,
     borderSize        = 1,
@@ -68,6 +77,67 @@ function RB:BarConfig(id)
     c.bars = c.bars or {}
     c.bars[id] = c.bars[id] or {}
     return c.bars[id]
+end
+
+-- A bar's share of the stack height. Relative, NOT a percentage: Layout normalises
+-- over the bars that are actually visible, so a weight keeps its meaning whatever
+-- else is shown or hidden (and whatever spec the profile is used on).
+function RB:BarWeight(id)
+    local w = self:BarConfig(id).weight
+    if type(w) ~= "number" or w <= 0 then return DEFAULT_WEIGHT end
+    return w
+end
+
+-- The colour that stands for a bar in the settings UI (the distribution slider and
+-- its legend). A bar declares it as `color` when it is fixed, or as PreviewColor()
+-- when it depends on the live state (power type, class colour, spec, ...).
+function RB:BarColor(def)
+    if def.PreviewColor then
+        local ok, col = pcall(def.PreviewColor, def, self)
+        if ok and col then return col end
+    end
+    return def.color or Colors.gray
+end
+
+-- Sort a list of bar definitions into stack order: the user-saved order
+-- (BarConfig.order, set by the ▲/▼ buttons) with the definition order as fallback.
+function RB:SortByOrder(list)
+    table.sort(list, function(a, b)
+        return (self:BarConfig(a.id).order or a.order or 100)
+             < (self:BarConfig(b.id).order or b.order or 100)
+    end)
+    return list
+end
+
+-- Bars used to carry an absolute pixel `height` each; the stack now has one total
+-- height that the visible bars share by weight. Convert an old profile in place the
+-- first time we see it: weights being relative, reusing the old pixel heights
+-- reproduces the previous proportions exactly, and what the visible bars used to add
+-- up to becomes the stack height. Runs per profile (profiles are switched per spec),
+-- and is a no-op once no bar has a `height` left -- which is the case for anything
+-- written by this version, since `height` is no longer part of any bar's defaults.
+function RB:MigrateLegacyHeights()
+    local c = cfg()
+    if not c.bars then return end
+
+    local found, total, shown = false, 0, 0
+    for id, bc in pairs(c.bars) do
+        if type(bc.height) == "number" then
+            found     = true
+            bc.weight = bc.height
+            -- Only bars this spec actually puts in the stack contribute to the total,
+            -- so a profile carrying config for bars it can't show doesn't inflate it.
+            local def = self.barsById[id]
+            if bc.show and def and def._active then
+                total = total + bc.height
+                shown = shown + 1
+            end
+            bc.height = nil
+        end
+    end
+    if found and total > 0 then
+        c.height = total + (c.spacing or 0) * math.max(shown - 1, 0)
+    end
 end
 
 -- ============================================================
@@ -198,7 +268,7 @@ end
 -- Border + bar widgets
 -- Borders are always black (fixed for a clean, consistent look).
 function RB:ResolveBorderRGB()
-    return C.BLACK[1], C.BLACK[2], C.BLACK[3]
+    return Colors.black[1], Colors.black[2], Colors.black[3]
 end
 
 -- Every bar/pip widget created through the core is tracked here so the shared
@@ -224,7 +294,7 @@ function RB:CreateBar(parent, withText)
 
     if withText then
         local text = bar:CreateFontString(nil, "OVERLAY")
-        text:SetFont(Fonts:Regular(), 12, "OUTLINE")
+        text:SetFont(Fonts:Bold(), 12, "OUTLINE")
         text:SetPoint("CENTER")
         bar.text = text
     end
@@ -324,6 +394,19 @@ end
 -- ============================================================
 -- Layout (stacks the visible, available bars top-to-bottom)
 -- ============================================================
+-- The bars that occupy a slot in the stack, in stack order: available for the
+-- current spec, built, and switched on. Exactly the set the total height is shared
+-- between, and the set the settings panel offers for redistribution.
+function RB:VisibleBars()
+    local visible = {}
+    for _, def in ipairs(self.bars) do
+        if def._active and def._built and def.frame and self:BarConfig(def.id).show then
+            visible[#visible + 1] = def
+        end
+    end
+    return self:SortByOrder(visible)
+end
+
 function RB:Layout()
     local c = cfg()
     local f = self.frame
@@ -346,26 +429,35 @@ function RB:Layout()
         prev = root
     end
 
-    -- Sort by the user-saved order (BarConfig.order) with the definition order
-    -- as fallback, so swapping bars in the settings panel is reflected visually.
-    local sorted = {}
-    for _, def in ipairs(self.bars) do sorted[#sorted + 1] = def end
-    table.sort(sorted, function(a, b)
-        return (self:BarConfig(a.id).order or a.order or 100)
-             < (self:BarConfig(b.id).order or b.order or 100)
-    end)
-    for _, def in ipairs(sorted) do
-        if def._active and def._built and def.frame then
-            local bc = self:BarConfig(def.id)
-            if bc.show then
-                local h = bc.height or 12
-                place(def.frame, h)
-                if def.LayoutInner then def:LayoutInner(self, w, h) end
-            end
-        end
+    -- Height distribution. The stack owns one total height; the gaps come off it
+    -- first and the visible bars split what is left in proportion to their weights.
+    -- Bars are placed in the user-saved order, so swapping them in the settings
+    -- panel is reflected visually.
+    local visible = self:VisibleBars()
+    local n       = #visible
+    local weights, weightSum = {}, 0
+    for i, def in ipairs(visible) do
+        weights[i] = self:BarWeight(def.id)
+        weightSum  = weightSum + weights[i]
     end
 
-    f:SetSize(w, math.max(total, 1))
+    local avail = (c.height or RB.DEFAULTS.height) - (c.spacing or 0) * math.max(n - 1, 0)
+    if avail < n then avail = n end -- a lot of spacing in a short stack: keep 1px/bar
+
+    -- Walk the cumulative fraction and round each EDGE rather than each height, so
+    -- the rounding error can't accumulate and the bars add up to `avail` exactly.
+    local acc, edge = 0, 0
+    for i, def in ipairs(visible) do
+        acc = acc + weights[i] / weightSum
+        local h = math.floor(acc * avail + 0.5) - edge
+        if h < 1 then h = 1 end
+        edge = edge + h
+        place(def.frame, h)
+        if def.LayoutInner then def:LayoutInner(self, w, h) end
+    end
+
+    local h = math.max(total, 1)
+    f:SetSize(w, h)
     -- "screen" -> UIParent, or any pool frame (e.g. an action bar). Cycle-guarded.
     VivisnaiUI.Anchors:ApplyPoint(f, c, "ResourceBars:frame")
 
@@ -376,8 +468,18 @@ function RB:Layout()
         Border:SetSize(wgt, bs)
         Border:SetColor(wgt, r, g, b, 1)
         if wgt.text then
-            wgt.text:SetFont(Fonts:Regular(), c.fontSize, "OUTLINE")
+            wgt.text:SetFont(Fonts:Bold(), c.fontSize, "OUTLINE")
         end
+    end
+
+    -- The unit frames flank this stack and equalise their height with it, so our own
+    -- resize has to reach them -- nothing else tells them the stack got taller.
+    -- Fired last, and only when the size ACTUALLY changed, after recording it: the
+    -- pool callback runs this Layout again, and an unconditional notify would
+    -- recurse forever. The re-entrant pass measures the same size and stops there.
+    if self._notifiedW ~= w or self._notifiedH ~= h then
+        self._notifiedW, self._notifiedH = w, h
+        VivisnaiUI.Anchors:NotifyResized("ResourceBars:frame")
     end
 end
 
@@ -413,6 +515,10 @@ function RB:Refresh()
             def.frame:SetShown(def._active and self:BarConfig(def.id).show)
         end
     end
+
+    -- After availability, because the migration only counts the bars this spec
+    -- actually shows; before Layout, which reads the weights it writes.
+    self:MigrateLegacyHeights()
 
     self:Layout()
     self:UpdateAll()

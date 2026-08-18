@@ -5,7 +5,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local contentFrame -- scroll content frame
 local root         -- VLayout that holds the controls
@@ -61,7 +61,7 @@ local function CreateColorSwatch(parent, r, g, b, onChanged)
             end,
         })
     end)
-    swatch:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(unpack(C.accentBorder)) end)
+    swatch:SetScript("OnEnter", function(self) self:SetBackdropBorderColor(unpack(Colors.accentBorder)) end)
     swatch:SetScript("OnLeave", function(self) self:SetBackdropBorderColor(0, 0, 0, 1) end)
     Widgets._AutoRegister(swatch, parent)
     return swatch
@@ -69,13 +69,13 @@ end
 
 -- Localized "text format" dropdown (Value / Percent / Both / None).
 local function TextFormatDropdown(L, current, onPick)
-    local labels = { VALUE = L["Value"], PERCENT = L["Percent"], BOTH = L["Both"], NONE = L["None"] }
+    local labels = { VALUE = L["value"], PERCENT = L["percent"], BOTH = L["both"], NONE = L["none"] }
     local list, labelToToken = {}, {}
     for _, t in ipairs({ "VALUE", "PERCENT", "BOTH", "NONE" }) do
         list[#list + 1] = labels[t]
         labelToToken[labels[t]] = t
     end
-    Widgets:CreateDropdown(root, L["Text format"], list, labels[current] or labels.PERCENT, function(label)
+    Widgets:CreateDropdown(root, L["text_format"], list, labels[current] or labels.PERCENT, function(label)
         onPick(labelToToken[label] or "PERCENT")
     end)
 end
@@ -90,11 +90,11 @@ Render = function(mountRoot, panel)
 
     -- Style
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Group Frames"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["group_frames"], 12, Colors.textAccent)
 
     local gf = VivisnaiUI.GroupFrames
     local tmRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(tmRow, L["Test mode"])
+    Widgets:CreateLabel(tmRow, L["groupframes_test_mode"])
     Widgets:CreateToggleSwitch(tmRow, gf and gf.testMode == true, function(on)
         if gf then gf.testMode = on; gf:RefreshTest() end
         -- Also preview the player's role icon on the unit frame, if that module is on.
@@ -102,90 +102,90 @@ Render = function(mountRoot, panel)
     end)
     Widgets:CreateLabel(root, L["test_mode_hint"])
 
-    Widgets:CreateLabel(root, L["Width"])
+    Widgets:CreateLabel(root, L["width"])
     Widgets:CreateSlider(root, 40, 200, c.width, function(v) c.width = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Health height"])
+    Widgets:CreateLabel(root, L["health_height"])
     Widgets:CreateSlider(root, 10, 60, c.healthHeight, function(v) c.healthHeight = v; Apply() end, 320)
 
     local pwRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(pwRow, L["Show power bar"])
+    Widgets:CreateLabel(pwRow, L["show_power_bar"])
     Widgets:CreateToggleSwitch(pwRow, c.showPower == true, function(on) c.showPower = on; Apply() end)
 
-    Widgets:CreateLabel(root, L["Power height"])
+    Widgets:CreateLabel(root, L["power_height"])
     Widgets:CreateSlider(root, 2, 20, c.powerHeight, function(v) c.powerHeight = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Spacing"])
+    Widgets:CreateLabel(root, L["spacing"])
     Widgets:CreateSlider(root, 0, 12, c.spacing, function(v) c.spacing = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Font size"])
+    Widgets:CreateLabel(root, L["font_size"])
     Widgets:CreateSlider(root, 6, 22, c.fontSize, function(v) c.fontSize = v; Apply() end, 320)
 
     local chRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(chRow, L["Color health by class"])
+    Widgets:CreateLabel(chRow, L["color_health_by_class"])
     Widgets:CreateToggleSwitch(chRow, c.classColorHealth, function(on) c.classColorHealth = on; Apply() end)
 
     TextFormatDropdown(L, c.healthTextFormat, function(t) c.healthTextFormat = t; Apply() end)
 
     local riRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(riRow, L["Show role icon"])
+    Widgets:CreateLabel(riRow, L["groupframes_show_role_icon"])
     Widgets:CreateToggleSwitch(riRow, c.showRoleIcon ~= false, function(on) c.showRoleIcon = on; Apply() end)
 
-    Widgets:CreateLabel(root, L["Role icon size"])
+    Widgets:CreateLabel(root, L["role_icon_size"])
     Widgets:CreateSlider(root, 6, 24, c.roleIconSize, function(v) c.roleIconSize = v; Apply() end, 320)
 
     local liRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(liRow, L["Show leader icon"])
+    Widgets:CreateLabel(liRow, L["groupframes_show_leader_icon"])
     Widgets:CreateToggleSwitch(liRow, c.showLeaderIcon ~= false, function(on) c.showLeaderIcon = on; Apply() end)
 
-    Widgets:CreateLabel(root, L["Leader icon size"])
+    Widgets:CreateLabel(root, L["leader_icon_size"])
     Widgets:CreateSlider(root, 6, 24, c.leaderIconSize, function(v) c.leaderIconSize = v; Apply() end, 320)
 
     local forRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(forRow, L["Fade out of range"])
+    Widgets:CreateLabel(forRow, L["fade_out_of_range"])
     Widgets:CreateToggleSwitch(forRow, c.fadeOutOfRange ~= false, function(on) c.fadeOutOfRange = on; Apply() end)
     Widgets:CreateLabel(root, L["fade_out_of_range_hint"])
 
     -- Stored 0-1 but presented as a percent (the slider only steps in integers).
-    Widgets:CreateLabel(root, L["Out of range opacity"])
+    Widgets:CreateLabel(root, L["out_of_range_opacity"])
     Widgets:CreateSlider(root, 10, 100, math.floor((c.rangeAlpha or 0.45) * 100 + 0.5),
         function(v) c.rangeAlpha = v / 100; Apply() end, 320)
 
     -- Layout
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Orientation"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["orientation"], 12, Colors.textAccent)
 
-    local orientLabels = { VERTICAL = L["Vertical"], HORIZONTAL = L["Horizontal"] }
+    local orientLabels = { VERTICAL = L["groupframes_vertical"], HORIZONTAL = L["groupframes_horizontal"] }
     local oList, oToToken = {}, {}
     for _, t in ipairs({ "VERTICAL", "HORIZONTAL" }) do
         oList[#oList + 1] = orientLabels[t]
         oToToken[orientLabels[t]] = t
     end
-    Widgets:CreateDropdown(root, L["Orientation"], oList, orientLabels[c.orientation or "VERTICAL"], function(label)
+    Widgets:CreateDropdown(root, L["orientation"], oList, orientLabels[c.orientation or "VERTICAL"], function(label)
         c.orientation = oToToken[label] or "VERTICAL"; Apply()
     end)
 
-    Widgets:CreateLabel(root, L["Units per column"])
+    Widgets:CreateLabel(root, L["units_per_column"])
     Widgets:CreateSlider(root, 1, 40, c.unitsPerColumn, function(v) c.unitsPerColumn = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Max columns"])
+    Widgets:CreateLabel(root, L["max_columns"])
     Widgets:CreateSlider(root, 1, 8, c.maxColumns, function(v) c.maxColumns = v; Apply() end, 320)
 
     local spRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(spRow, L["Show player"])
+    Widgets:CreateLabel(spRow, L["show_player"])
     Widgets:CreateToggleSwitch(spRow, c.showPlayer ~= false, function(on) c.showPlayer = on; Apply() end)
 
     local soRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(soRow, L["Show when solo"])
+    Widgets:CreateLabel(soRow, L["show_when_solo"])
     Widgets:CreateToggleSwitch(soRow, c.showSolo == true, function(on) c.showSolo = on; Apply() end)
 
     local srRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(srRow, L["Sort by role"])
+    Widgets:CreateLabel(srRow, L["sort_by_role"])
     Widgets:CreateToggleSwitch(srRow, c.sortByRole ~= false, function(on) c.sortByRole = on; Apply() end)
     Widgets:CreateLabel(root, L["sort_by_role_hint"])
 
     local hbRow = Widgets:CreateHLayout(root, 10)
-    Widgets:CreateLabel(hbRow, L["Hide Blizzard frames"])
+    Widgets:CreateLabel(hbRow, L["hide_blizzard_frames"])
     Widgets:CreateToggleSwitch(hbRow, c.hideBlizzard ~= false, function(on)
         c.hideBlizzard = on
         -- Enabling hides them now; disabling only restores after a /reload.
@@ -198,13 +198,13 @@ Render = function(mountRoot, panel)
 
     -- Border
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Border"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["border"], 12, Colors.textAccent)
 
-    Widgets:CreateLabel(root, L["Border thickness"])
+    Widgets:CreateLabel(root, L["border_thickness"])
     Widgets:CreateSlider(root, 0, 6, c.borderSize, function(v) c.borderSize = v; Apply() end, 320)
 
     local borderModeLabels = {
-        BLACK = L["Black"], CLASS = L["Class color"], SPEC = L["Spec color"], CUSTOM = L["Custom"],
+        BLACK = L["black"], CLASS = L["class_color"], SPEC = L["spec_color"], CUSTOM = L["custom"],
     }
     local labelList, labelToMode = {}, {}
     for _, m in ipairs({ "BLACK", "CLASS", "SPEC", "CUSTOM" }) do
@@ -212,7 +212,7 @@ Render = function(mountRoot, panel)
         labelToMode[borderModeLabels[m]] = m
     end
     local curMode = c.borderColorMode or "CLASS"
-    Widgets:CreateDropdown(root, L["Border color"], labelList, borderModeLabels[curMode], function(label)
+    Widgets:CreateDropdown(root, L["border_color"], labelList, borderModeLabels[curMode], function(label)
         c.borderColorMode = labelToMode[label] or "CLASS"
         Apply()
         Render()
@@ -221,7 +221,7 @@ Render = function(mountRoot, panel)
     if curMode == "CUSTOM" then
         local cc = c.borderColorCustom or { 1, 1, 1 }
         local row = Widgets:CreateHLayout(root, 10)
-        Widgets:CreateLabel(row, L["Custom color"])
+        Widgets:CreateLabel(row, L["custom_color"])
         CreateColorSwatch(row, cc[1], cc[2], cc[3], function(nr, ng, nb)
             c.borderColorCustom = { nr, ng, nb }
             Apply()
@@ -232,10 +232,10 @@ Render = function(mountRoot, panel)
 
     -- Position
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["Position X"])
+    Widgets:CreateLabel(root, L["position_x"])
     Widgets:CreateSlider(root, -800, 800, c.x, function(v) c.x = v; Apply() end, 320)
 
-    Widgets:CreateLabel(root, L["Position Y"])
+    Widgets:CreateLabel(root, L["position_y"])
     Widgets:CreateSlider(root, -800, 800, c.y, function(v) c.y = v; Apply() end, 320)
 
     SyncContentHeight()
@@ -244,6 +244,6 @@ end
 
 Settings:RegisterModulePanel({
     id     = "groupframes",
-    name   = VivisnaiUI.L["Group Frames"],
+    name   = VivisnaiUI.L["group_frames"],
     render = Render,
 })

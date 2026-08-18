@@ -26,7 +26,7 @@ local SUBADDON_NAME = "VivisnaiUI_ActionBars"
 
 local Config  = VivisnaiUI.Config
 local Anchors = VivisnaiUI.Anchors
-local C       = VivisnaiUI.Colors
+local Colors  = VivisnaiUI.Colors
 local Fonts   = VivisnaiUI.Fonts
 
 VivisnaiUI.ExtraButtons = {}
@@ -84,7 +84,7 @@ function EB:CreateHolder()
         edgeFile = "Interface/Buttons/WHITE8X8", edgeSize = 1,
     })
     p:SetBackdropColor(0, 0, 0, 0.6)
-    p:SetBackdropBorderColor(unpack(C.accent or { 0, 1, 0.6 }))
+    p:SetBackdropBorderColor(unpack(Colors.accent or { 0, 1, 0.6 }))
     local icon = p:CreateTexture(nil, "ARTWORK")
     icon:SetPoint("TOPLEFT", 3, -3)
     icon:SetPoint("BOTTOMRIGHT", -3, 3)

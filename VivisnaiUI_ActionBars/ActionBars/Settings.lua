@@ -7,7 +7,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local selectedBar = 1
 local contentFrame   -- scroll content frame
@@ -100,7 +100,7 @@ Render = function(mountRoot, panel, anchorId)
     end
 
     -- ============================ Layout ===========================
-    Widgets:CreateLabel(root, L["section_layout"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["section_layout"], 12, Colors.textAccent)
 
     Widgets:CreateLabel(root, L["buttons"])
     Widgets:CreateSlider(root, 1, 12, bar.buttons or D.buttons, function(val)
@@ -163,7 +163,7 @@ Render = function(mountRoot, panel, anchorId)
 
     -- ============================= Size ============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["section_size"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["section_size"], 12, Colors.textAccent)
 
     Widgets:CreateLabel(root, L["button_width"])
     Widgets:CreateSlider(root, 20, 64, bar.buttonSize or D.buttonSize, function(val)
@@ -195,7 +195,6 @@ Render = function(mountRoot, panel, anchorId)
         Widgets:CreateSectionLine(root)
         Widgets:CreateButton(root, L["remove_bar"], function()
             if InCombatLockdown() then
-                VivisnaiUI:Print(L["actionbars_combat"])
                 return
             end
             local ab = AB()

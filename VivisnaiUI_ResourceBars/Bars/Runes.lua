@@ -5,16 +5,16 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 -- Keyed by spec ID (globally unique, unlike the per-class spec index).
 local SPEC_COLOR = {
-    [250] = C.HexToColor("#C4283C"), -- Blood: crimson (matches the DK class accent)
-    [251] = C.HexToColor("#73C8E6"), -- Frost: icy cyan
-    [252] = C.HexToColor("#6FD44F"), -- Unholy: necrotic green
+    [250] = Colors:HexToColor("#C4283C"), -- Blood: crimson (matches the DK class accent)
+    [251] = Colors:HexToColor("#73C8E6"), -- Frost: icy cyan
+    [252] = Colors:HexToColor("#6FD44F"), -- Unholy: necrotic green
 }
 -- Used before the spec is known (fresh login, no specialization selected yet).
-local RUNE_COLOR = C.HexToColor("#73A6E6")
+local RUNE_COLOR = Colors:HexToColor("#73A6E6")
 local NUM_RUNES  = 6
 
 RB:RegisterBar({
@@ -27,9 +27,10 @@ RB:RegisterBar({
         esES = { ["runes"] = "Runas" },
     },
 
-    defaults = { show = true, height = 9, pipSpacing = 2 },
+    -- `weight` is this bar's share of the stack height, relative to the other bars.
+    defaults = { show = true, weight = 9, pipSpacing = 2 },
 
-    settings = { heightMin = 4, heightMax = 24, hasText = false, hasPips = true },
+    settings = { hasText = false, hasPips = true },
 
     -- Re-run on every structural refresh (PLAYER_SPECIALIZATION_CHANGED included),
     -- so the pip colour follows a spec swap without any extra event of our own.

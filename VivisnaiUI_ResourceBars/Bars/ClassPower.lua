@@ -7,7 +7,7 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local CLASS_POWER = {
     ROGUE   = Enum.PowerType.ComboPoints,
@@ -20,14 +20,14 @@ local CLASS_POWER = {
 }
 
 local CLASSPOWER_COLOR = {
-    [Enum.PowerType.ComboPoints]   = C.HexToColor("#E64040"),
-    [Enum.PowerType.HolyPower]     = C.HexToColor("#F2E68C"),
-    [Enum.PowerType.SoulShards]    = C.HexToColor("#9E52D1"),
-    [Enum.PowerType.Chi]           = C.HexToColor("#4DE6B3"),
-    [Enum.PowerType.ArcaneCharges] = C.HexToColor("#8C66EB"),
-    [Enum.PowerType.Essence]       = C.HexToColor("#40BFE6"),
+    [Enum.PowerType.ComboPoints]   = Colors:HexToColor("#E64040"),
+    [Enum.PowerType.HolyPower]     = Colors:HexToColor("#F2E68C"),
+    [Enum.PowerType.SoulShards]    = Colors:HexToColor("#9E52D1"),
+    [Enum.PowerType.Chi]           = Colors:HexToColor("#4DE6B3"),
+    [Enum.PowerType.ArcaneCharges] = Colors:HexToColor("#8C66EB"),
+    [Enum.PowerType.Essence]       = Colors:HexToColor("#40BFE6"),
 }
-local FALLBACK_COLOR = C.HexToColor("#FFFFFF")
+local FALLBACK_COLOR = Colors:HexToColor("#FFFFFF")
 
 -- GetShapeshiftFormID() value for cat form. Hardcoded on purpose: the old FrameXML
 -- global CAT_FORM no longer exists, and comparing against a nil global silently
@@ -59,9 +59,10 @@ RB:RegisterBar({
         },
     },
 
-    defaults = { show = true, height = 8, pipSpacing = RB.DEFAULT_PIP_SPACING },
+    -- `weight` is this bar's share of the stack height, relative to the other bars.
+    defaults = { show = true, weight = 8, pipSpacing = RB.DEFAULT_PIP_SPACING },
 
-    settings = { heightMin = 4, heightMax = 24, hasText = false, hasPips = true, hint = "classpower_text_hint" },
+    settings = { hasText = false, hasPips = true, hint = "classpower_text_hint" },
 
     -- Available when the class has a pip resource the current spec actually uses.
     -- Monk's Chi is hidden for Brewmaster (spec 1), which uses stagger instead.

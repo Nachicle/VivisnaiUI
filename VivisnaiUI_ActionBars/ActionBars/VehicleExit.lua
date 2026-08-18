@@ -18,7 +18,7 @@ local SUBADDON_NAME = "VivisnaiUI_ActionBars"
 
 local Config  = VivisnaiUI.Config
 local Anchors = VivisnaiUI.Anchors
-local C       = VivisnaiUI.Colors
+local Colors  = VivisnaiUI.Colors
 local Border  = VivisnaiUI.Border
 
 VivisnaiUI.VehicleExit = {}
@@ -89,7 +89,7 @@ function VE:Create()
     hl:SetColorTexture(1, 1, 1, 0.18)
 
     Border:Add(b)
-    Border:SetColor(b, unpack(C.accent or { 0, 1, 0.6 }))
+    Border:SetColor(b, unpack(Colors.accent or { 0, 1, 0.6 }))
     self.button = b
 end
 

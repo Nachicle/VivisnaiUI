@@ -8,7 +8,7 @@ local VivisnaiUI = _G[ADDON_NAME]
 
 VivisnaiUI.Settings = {}
 local Settings = VivisnaiUI.Settings
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local SIDEBAR_W = 130
 
@@ -52,7 +52,7 @@ function Settings:CreateSettingsWindow()
 
     local L = VivisnaiUI.L
     local Widgets = VivisnaiUI.Widgets
-    local window, _ = Widgets:CreateWindow("VivisnaiUISettingsWindow", L["VivisnaiUI Settings"], 680, 530)
+    local window, _ = Widgets:CreateWindow("VivisnaiUISettingsWindow", L["settings_title"], 680, 530)
 
     -- Center the title text
     window.titleText:ClearAllPoints()
@@ -66,7 +66,7 @@ function Settings:CreateSettingsWindow()
     sidebar:SetBackdrop({
         bgFile = "Interface/BUTTONS/WHITE8X8",
     })
-    sidebar:SetBackdropColor(unpack(C.tabBarBg))
+    sidebar:SetBackdropColor(unpack(Colors.background))
 
     window.sidebar = sidebar
 
@@ -80,7 +80,7 @@ function Settings:CreateSettingsWindow()
     self.window = window
 
     -- Built-in tabs
-    self:CreateTab(sidebar, "general", L["General"])
+    self:CreateTab(sidebar, "general", L["general"])
     self:CreateGeneralPanel(content)
 
     -- Pending tabs from external addons
@@ -97,7 +97,7 @@ function Settings:CreateSettingsWindow()
     self:CreateTab(sidebar, "about", L["about_tab_name"], "BOTTOM")
     self:CreateAboutPanel(content)
 
-    self:CreateTab(sidebar, "profiles", L["Profiles"], "BOTTOM")
+    self:CreateTab(sidebar, "profiles", L["profiles"], "BOTTOM")
     self:CreateProfilesPanel(content)
 
     self:SelectTab("general")

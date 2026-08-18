@@ -5,7 +5,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets  = VivisnaiUI.Widgets
-local C        = VivisnaiUI.Colors
+local Colors   = VivisnaiUI.Colors
 
 local contentFrame, root, Render
 

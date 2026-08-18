@@ -7,7 +7,7 @@ local VivisnaiUI = _G[ADDON_NAME]
 
 local ActionBars = {}
 VivisnaiUI.ActionBars = ActionBars
-local C      = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 local Border = VivisnaiUI.Border
 local Fonts  = VivisnaiUI.Fonts
 
@@ -24,7 +24,7 @@ local BORDER_DIM_ALPHA = 0.35
 
 -- Action bar borders are always black (fixed for a clean, consistent look).
 function ActionBars:GetBorderRGB()
-    return C.BLACK[1], C.BLACK[2], C.BLACK[3]
+    return Colors.black[1], Colors.black[2], Colors.black[3]
 end
 
 ActionBars.bars = {}
@@ -38,32 +38,32 @@ ActionBars.initialized = false
 -- live when this subaddon loads (the base addon has already applied the class
 -- theme by then). Call SetupColors() again after a theme change + rebuild.
 function ActionBars:SetupColors()
-    local accent = C.accent or { 0, 1, 0.6 }
+    local accent = Colors.accent or { 0, 1, 0.6 }
     local r, g, b = accent[1], accent[2], accent[3]
 
     -- Button surface
-    C.actionBtnBg        = C.actionBtnBg        or { 0.05, 0.05, 0.05, 0.90 }
-    C.actionBtnTopEdge   = C.actionBtnTopEdge   or { 1, 1, 1, 0.06 }
-    C.actionBtnBotEdge   = C.actionBtnBotEdge   or { 0, 0, 0, 0.40 }
-    C.actionBtnNormal    = C.actionBtnNormal    or { 0, 0, 0, 0 }
-    C.actionBtnHighlight = C.actionBtnHighlight or { 1, 1, 1, 0.15 }
-    C.actionBtnPressed   = C.actionBtnPressed   or { 0, 0, 0, 0.30 }
+    Colors.actionBtnBg        = Colors.actionBtnBg        or { 0.05, 0.05, 0.05, 0.90 }
+    Colors.actionBtnTopEdge   = Colors.actionBtnTopEdge   or { 1, 1, 1, 0.06 }
+    Colors.actionBtnBotEdge   = Colors.actionBtnBotEdge   or { 0, 0, 0, 0.40 }
+    Colors.actionBtnNormal    = Colors.actionBtnNormal    or { 0, 0, 0, 0 }
+    Colors.actionBtnHighlight = Colors.actionBtnHighlight or { 1, 1, 1, 0.15 }
+    Colors.actionBtnPressed   = Colors.actionBtnPressed   or { 0, 0, 0, 0.30 }
 
     -- Keybind / count text
-    C.actionBtnKeybind    = C.actionBtnKeybind    or { 0.80, 0.80, 0.80, 1 }
-    C.actionBtnKeybindDim = C.actionBtnKeybindDim or { 0.50, 0.50, 0.50, 0.60 }
+    Colors.actionBtnKeybind    = Colors.actionBtnKeybind    or { 0.80, 0.80, 0.80, 1 }
+    Colors.actionBtnKeybindDim = Colors.actionBtnKeybindDim or { 0.50, 0.50, 0.50, 0.60 }
 
     -- Accent-derived
-    C.actionBtnActiveEdge = { r, g, b, 1 }
-    C.actionBtnFlash      = { r, g, b, 1 }
-    C.accentSubtle        = { r, g, b, 0.20 }
+    Colors.actionBtnActiveEdge = { r, g, b, 1 }
+    Colors.actionBtnFlash      = { r, g, b, 1 }
+    Colors.accentSubtle        = { r, g, b, 0.20 }
     -- Button border: accent-tinted and solid. Recomputed (no `or`) so it follows
     -- a theme/accent change. Dim variant is used for empty slots.
-    C.actionBtnBorder     = { r, g, b, 0.90 }
-    C.actionBtnBorderDim  = { r, g, b, 0.35 }
+    Colors.actionBtnBorder     = { r, g, b, 0.90 }
+    Colors.actionBtnBorderDim  = { r, g, b, 0.35 }
 
     -- Proc glow (gold, theme-independent)
-    C.goldEdge = C.goldEdge or { 1, 0.82, 0, 1 }
+    Colors.goldEdge = Colors.goldEdge or { 1, 0.82, 0, 1 }
 end
 
 -- ============================================================
@@ -232,7 +232,6 @@ function ActionBars:Initialize()
                 ActionBars:HideBlizzardBars()
                 ActionBars:CreateAllBars()
                 ActionBars.initialized = true
-                VivisnaiUI:Print("Action Bars module loaded")
                 -- Paging/keybind diagnostics; output lands in /vuilog.
                 SLASH_VUIPAGE1 = "/vuipage"
                 SlashCmdList["VUIPAGE"] = function()
@@ -560,6 +559,19 @@ function ActionBars:DestroyBar(bar)
         VivisnaiUI.Anchors:Unregister("ActionBars:" .. bar.barIndex)
     end
 
+    -- Release the keys this bar had claimed. Frames can never actually be
+    -- destroyed in WoW -- everything below only hides and reparents them -- so
+    -- without this the retired bar goes on owning live override bindings that
+    -- still point at its own (now orphaned) buttons. The replacement bar then
+    -- binds the same keys, and which of the two CLICK bindings wins is anyone's
+    -- guess: that's how a keybind ended up firing the orphan's stale `action`
+    -- (page 1, ground abilities) while the mouse hit the live, correctly paged
+    -- button. Bars are rebuilt on every profile switch and twice on login, so
+    -- this is the normal path, not an edge case.
+    if not InCombatLockdown() then
+        ClearOverrideBindings(bar)
+    end
+
     -- Stop and clean up all child button frames
     local children = { bar:GetChildren() }
     for _, child in ipairs(children) do
@@ -791,6 +803,34 @@ end
 local BAR1_PAGE_DRIVER =
     "[bonusbar:5] 11; [bonusbar:4] 10; [bonusbar:3] 9; [bonusbar:2] 8; [bonusbar:1] 7; 1"
 
+-- The body that re-points bar 1's twelve buttons at `page`, run inside the
+-- restricted environment. Frame handles are pulled from the header's frame refs
+-- on every run rather than cached in a snippet global: a global set by Execute is
+-- only visible to later snippets if nothing has reset the header's environment,
+-- and when it isn't, the handler silently pages nothing -- which is exactly the
+-- bug this replaced (state-page correct at 11, every `action` still 1-12).
+--
+-- `page` arrives from the state driver as a STRING; the arithmetic below coerces
+-- it. Done deliberately instead of tonumber(), which keeps the snippet to plain
+-- operators and off the restricted environment's function whitelist entirely.
+local PAGE_APPLY_BODY = [[
+    for i = 1, 12 do
+        local b = self:GetFrameRef("btn" .. i)
+        if b then
+            b:SetAttribute("action", (page - 1) * 12 + i)
+        end
+    end
+]]
+
+-- Driven by the state driver: `newstate` is the page it just resolved to.
+local ONSTATE_PAGE_SNIPPET = "local page = newstate or 1\n" .. PAGE_APPLY_BODY
+
+-- Run by hand after (re)wiring the refs, reading the page the driver already
+-- settled on. RegisterStateDriver only invokes _onstate-page when the value
+-- CHANGES, so re-registering while already mounted/shifted fires nothing and
+-- would leave freshly built buttons stuck on page 1.
+local REAPPLY_PAGE_SNIPPET = "local page = self:GetAttribute('state-page') or 1\n" .. PAGE_APPLY_BODY
+
 -- Secure paging for bar 1: a SecureHandlerStateTemplate header swaps each button's
 -- `action` attribute in the restricted environment when the bonus-bar state
 -- changes. Because this runs securely, clicks/keybinds follow forms/stealth/
@@ -805,29 +845,16 @@ function ActionBars:SetupBar1Pager(bar)
     local pager = self._pager
     if not pager then
         pager = CreateFrame("Frame", "VivisnaiUIBar1Pager", UIParent, "SecureHandlerStateTemplate")
-        pager:SetAttribute("_onstate-page", [[
-            local page = tonumber(newstate) or 1
-            for i = 1, 12 do
-                local b = buttons and buttons[i]
-                if b then
-                    b:SetAttribute("action", (page - 1) * 12 + i)
-                end
-            end
-        ]])
+        pager:SetAttribute("_onstate-page", ONSTATE_PAGE_SNIPPET)
         self._pager = pager
     end
 
     for i = 1, 12 do
         pager:SetFrameRef("btn" .. i, bar.buttons[i])
     end
-    pager:Execute([[
-        buttons = newtable()
-        for i = 1, 12 do
-            buttons[i] = self:GetFrameRef("btn" .. i)
-        end
-    ]])
-    -- (Re)assert the driver; it evaluates immediately, setting the current page.
+    -- (Re)assert the driver, then apply whatever page it resolved to.
     RegisterStateDriver(pager, "page", BAR1_PAGE_DRIVER)
+    pager:Execute(REAPPLY_PAGE_SNIPPET)
 end
 
 -- Mirror the current page on bar 1's VISUAL side. The secure `action` attribute
@@ -854,6 +881,19 @@ function ActionBars:ApplyBar1Page()
         -- the next state change -- so a keybind/click fired the page-1 ground action
         -- ("you are mounted") while skyriding. This is purely the visual mirror now.
         self:UpdateActionButton(button)
+    end
+
+    -- Belt-and-braces for the secure side, and NOT a repeat of the stale-write
+    -- mistake above: this re-runs the pager's own snippet, which reads the page
+    -- from the header's `state-page` attribute. The source is the state driver
+    -- itself, so it cannot disagree with [bonusbar:N] the way GetBonusBarOffset()
+    -- could -- at worst it rewrites the value already there. It exists because a
+    -- missed _onstate-page leaves the buttons silently on page 1 with correct
+    -- icons, which is invisible until an ability fires from the wrong slot.
+    -- Execute is protected, hence out of combat only; in combat the state driver
+    -- is the only path, which is what it's there for.
+    if self._pager and not InCombatLockdown() then
+        self._pager:Execute(REAPPLY_PAGE_SNIPPET)
     end
 end
 
@@ -1058,13 +1098,26 @@ function ActionBars:SetButtonBorderColor(button, color)
     Border:SetColor(button.borderFrame, color[1], color[2], color[3], color[4] or 1)
 end
 
+-- Buttons must be globally NAMED (an override binding is a "CLICK <name>:<button>"
+-- string, so a nameless button can't take a keybind at all) but that name must
+-- never be reused. DestroyBar can only hide and reparent a retired button -- WoW
+-- has no way to destroy a frame -- so a rebuilt bar leaves its predecessors alive,
+-- and handing the new buttons the same names leaves two live frames answering to
+-- each one. A keybind then resolves to whichever the client registered first,
+-- which is the orphan, still holding the `action` it had when it was retired.
+-- Serialising the names keeps every binding pointing at a frame that is actually
+-- on screen.
+local buttonSerial = 0
+
 function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
     -- A CheckButton (not a plain Button), like real action buttons and every action
     -- bar addon: Blizzard's SpellFlyout (mage portals, dungeon-teleport flyouts, ...)
     -- calls CheckButton API on the owning button (e.g. SetChecked while the flyout is
     -- open). On a plain Button those methods are nil -> "attempt to call a nil value"
     -- in SpellFlyout.lua when toggling a flyout action.
-    local button = CreateFrame("CheckButton", "VivisnaiUIActionButton" .. actionID, bar, "SecureActionButtonTemplate, BackdropTemplate")
+    buttonSerial = buttonSerial + 1
+    local buttonName = string.format("VivisnaiUIActionButton%dv%d", actionID, buttonSerial)
+    local button = CreateFrame("CheckButton", buttonName, bar, "SecureActionButtonTemplate, BackdropTemplate")
     local sz = config.buttonSize
     local sh = ButtonHeight(config)
     -- Border thickness (px), clamped so it never exceeds the button. Drawn INSIDE the
@@ -1085,7 +1138,7 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
         bgFile = "Interface/Tooltips/UI-Tooltip-Background",
         insets = { left = 0, right = 0, top = 0, bottom = 0 },
     })
-    button:SetBackdropColor(unpack(C.actionBtnBg))
+    button:SetBackdropColor(unpack(Colors.actionBtnBg))
 
     if bs > 0 then
         -- The shared core primitive (VivisnaiUI.Border) draws the edges, so the
@@ -1115,14 +1168,14 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
     topEdge:SetPoint("TOPLEFT", button, "TOPLEFT", inset + 1, -(inset + 1))
     topEdge:SetPoint("TOPRIGHT", button, "TOPRIGHT", -(inset + 1), -(inset + 1))
     topEdge:SetHeight(1)
-    topEdge:SetColorTexture(unpack(C.actionBtnTopEdge))
+    topEdge:SetColorTexture(unpack(Colors.actionBtnTopEdge))
 
     -- Inner bottom shadow
     local botEdge = button:CreateTexture(nil, "BORDER")
     botEdge:SetPoint("BOTTOMLEFT", button, "BOTTOMLEFT", inset + 1, inset + 1)
     botEdge:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -(inset + 1), inset + 1)
     botEdge:SetHeight(1)
-    botEdge:SetColorTexture(unpack(C.actionBtnBotEdge))
+    botEdge:SetColorTexture(unpack(Colors.actionBtnBotEdge))
 
     button:SetAttribute("type", "action")
     button:SetAttribute("action", actionID)
@@ -1201,21 +1254,21 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
     -- Normal texture (invisible, needed by SecureActionButtonTemplate)
     local normalTex = button:CreateTexture(nil, "OVERLAY")
     normalTex:SetAllPoints()
-    normalTex:SetColorTexture(unpack(C.actionBtnNormal))
+    normalTex:SetColorTexture(unpack(Colors.actionBtnNormal))
     button:SetNormalTexture(normalTex)
 
     -- Highlight: soft white bloom on hover
     local hl = button:CreateTexture()
     hl:SetPoint("TOPLEFT", inset, -inset)
     hl:SetPoint("BOTTOMRIGHT", -inset, inset)
-    hl:SetColorTexture(unpack(C.actionBtnHighlight))
+    hl:SetColorTexture(unpack(Colors.actionBtnHighlight))
     button:SetHighlightTexture(hl)
 
     -- Pushed: darken on press
     local pushed = button:CreateTexture()
     pushed:SetPoint("TOPLEFT", inset, -inset)
     pushed:SetPoint("BOTTOMRIGHT", -inset, inset)
-    pushed:SetColorTexture(unpack(C.actionBtnPressed))
+    pushed:SetColorTexture(unpack(Colors.actionBtnPressed))
     button:SetPushedTexture(pushed)
 
     -- Active border: thin cyan edge lines (shows when ability is active/channeling).
@@ -1231,25 +1284,25 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
     local aTop = activeFrame:CreateTexture(nil, "OVERLAY")
     aTop:SetPoint("TOPLEFT"); aTop:SetPoint("TOPRIGHT")
     aTop:SetHeight(aEdge)
-    aTop:SetColorTexture(unpack(C.actionBtnActiveEdge))
+    aTop:SetColorTexture(unpack(Colors.actionBtnActiveEdge))
     aTop:SetBlendMode("ADD")
 
     local aBot = activeFrame:CreateTexture(nil, "OVERLAY")
     aBot:SetPoint("BOTTOMLEFT"); aBot:SetPoint("BOTTOMRIGHT")
     aBot:SetHeight(aEdge)
-    aBot:SetColorTexture(unpack(C.actionBtnActiveEdge))
+    aBot:SetColorTexture(unpack(Colors.actionBtnActiveEdge))
     aBot:SetBlendMode("ADD")
 
     local aLeft = activeFrame:CreateTexture(nil, "OVERLAY")
     aLeft:SetPoint("TOPLEFT"); aLeft:SetPoint("BOTTOMLEFT")
     aLeft:SetWidth(aEdge)
-    aLeft:SetColorTexture(unpack(C.actionBtnActiveEdge))
+    aLeft:SetColorTexture(unpack(Colors.actionBtnActiveEdge))
     aLeft:SetBlendMode("ADD")
 
     local aRight = activeFrame:CreateTexture(nil, "OVERLAY")
     aRight:SetPoint("TOPRIGHT"); aRight:SetPoint("BOTTOMRIGHT")
     aRight:SetWidth(aEdge)
-    aRight:SetColorTexture(unpack(C.actionBtnActiveEdge))
+    aRight:SetColorTexture(unpack(Colors.actionBtnActiveEdge))
     aRight:SetBlendMode("ADD")
 
     activeFrame:Hide()
@@ -1267,7 +1320,7 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
     local flash = button:CreateTexture(nil, "OVERLAY")
     flash:SetPoint("TOPLEFT", inset, -inset)
     flash:SetPoint("BOTTOMRIGHT", -inset, inset)
-    flash:SetColorTexture(unpack(C.actionBtnFlash))
+    flash:SetColorTexture(unpack(Colors.actionBtnFlash))
     flash:SetBlendMode("ADD")
     flash:SetAlpha(0)   -- invisible at rest; animations raise/lower it on use
     button.flashTexture = flash
@@ -1309,7 +1362,7 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
     -- Inner fill glow (soft golden tint over the icon)
     local innerGlow = glowFrame:CreateTexture(nil, "ARTWORK")
     innerGlow:SetAllPoints()
-    innerGlow:SetColorTexture(unpack(C.goldEdge))
+    innerGlow:SetColorTexture(unpack(Colors.goldEdge))
     innerGlow:SetAlpha(0.2)
     innerGlow:SetBlendMode("ADD")
 
@@ -1319,25 +1372,25 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
     local glowTop = glowFrame:CreateTexture(nil, "OVERLAY")
     glowTop:SetPoint("TOPLEFT"); glowTop:SetPoint("TOPRIGHT")
     glowTop:SetHeight(edgeSize)
-    glowTop:SetColorTexture(unpack(C.goldEdge))
+    glowTop:SetColorTexture(unpack(Colors.goldEdge))
     glowTop:SetBlendMode("ADD")
 
     local glowBottom = glowFrame:CreateTexture(nil, "OVERLAY")
     glowBottom:SetPoint("BOTTOMLEFT"); glowBottom:SetPoint("BOTTOMRIGHT")
     glowBottom:SetHeight(edgeSize)
-    glowBottom:SetColorTexture(unpack(C.goldEdge))
+    glowBottom:SetColorTexture(unpack(Colors.goldEdge))
     glowBottom:SetBlendMode("ADD")
 
     local glowLeft = glowFrame:CreateTexture(nil, "OVERLAY")
     glowLeft:SetPoint("TOPLEFT"); glowLeft:SetPoint("BOTTOMLEFT")
     glowLeft:SetWidth(edgeSize)
-    glowLeft:SetColorTexture(unpack(C.goldEdge))
+    glowLeft:SetColorTexture(unpack(Colors.goldEdge))
     glowLeft:SetBlendMode("ADD")
 
     local glowRight = glowFrame:CreateTexture(nil, "OVERLAY")
     glowRight:SetPoint("TOPRIGHT"); glowRight:SetPoint("BOTTOMRIGHT")
     glowRight:SetWidth(edgeSize)
-    glowRight:SetColorTexture(unpack(C.goldEdge))
+    glowRight:SetColorTexture(unpack(Colors.goldEdge))
     glowRight:SetBlendMode("ADD")
 
     -- Glow pulse animation â€” stronger range for more visible pulsing
@@ -1366,16 +1419,16 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
 
     -- Count text (stacks / charges) â€” cyan tinted
     local countText = button:CreateFontString(nil, "OVERLAY")
-    countText:SetFont(Fonts:Regular(), countFontSize, "OUTLINE")
+    countText:SetFont(Fonts:Bold(), countFontSize, "OUTLINE")
     countText:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -pad - 1, pad + 1)
-    countText:SetTextColor(unpack(C.textWhite))
+    countText:SetTextColor(unpack(Colors.White))
     countText:SetText("")
 
     -- Keybind text â€” subtle with shadow for readability
     local keybindText = button:CreateFontString(nil, "OVERLAY")
-    keybindText:SetFont(Fonts:Regular(), keybindFontSize, "OUTLINE")
+    keybindText:SetFont(Fonts:Bold(), keybindFontSize, "OUTLINE")
     keybindText:SetPoint("TOPLEFT", button, "TOPLEFT", pad + 1, -pad - 1)
-    keybindText:SetTextColor(unpack(C.actionBtnKeybind))
+    keybindText:SetTextColor(unpack(Colors.actionBtnKeybind))
     keybindText:SetShadowOffset(1, -1)
     keybindText:SetShadowColor(0, 0, 0, 0.8)
     keybindText:SetText("")
@@ -1650,8 +1703,8 @@ function ActionBars:UpdateActionButton(button)
         else
             button:SetAlpha(0.45)
             if not InCombatLockdown() then button:EnableMouse(true) end
-            self:SetButtonBorderColor(button, button.borderColorDim or C.actionBtnBorderDim)
-            button.keybindText:SetTextColor(unpack(C.actionBtnKeybindDim))
+            self:SetButtonBorderColor(button, button.borderColorDim or Colors.actionBtnBorderDim)
+            button.keybindText:SetTextColor(unpack(Colors.actionBtnKeybindDim))
         end
         button.activeBorder:Hide()
         if button.cooldownFrame then button.cooldownFrame:Clear() end
@@ -1663,8 +1716,8 @@ function ActionBars:UpdateActionButton(button)
     -- Occupied slot: restore interactivity/border/opacity + icon, then each aspect.
     button:SetAlpha(1)
     if not InCombatLockdown() then button:EnableMouse(true) end
-    self:SetButtonBorderColor(button, button.borderColor or C.actionBtnBorder)
-    button.keybindText:SetTextColor(unpack(C.actionBtnKeybind))
+    self:SetButtonBorderColor(button, button.borderColor or Colors.actionBtnBorder)
+    button.keybindText:SetTextColor(unpack(Colors.actionBtnKeybind))
 
     self:UpdateIcon(button)
 
@@ -1981,11 +2034,9 @@ function ActionBars:RegisterEditModeTools()
     local L = VivisnaiUI.L
     EM:RegisterToolButton("actionbars_add", L["add_bar"], function()
         if InCombatLockdown() then
-            VivisnaiUI:Print(L["actionbars_combat"])
             return
         end
         if #VivisnaiUI:GetProfile().actionBars >= MAX_BARS then
-            VivisnaiUI:Print(L["actionbars_max"] or ("Maximum " .. MAX_BARS .. " bars"))
             return
         end
         local idx = ActionBars:AddBar()

@@ -47,6 +47,7 @@ Widgets\Text\Paragraph.lua
 Widgets\Controls\Button.lua
 Widgets\Controls\ToggleSwitch.lua
 Widgets\Controls\Slider.lua
+Widgets\Controls\DistributionSlider.lua
 Widgets\Controls\Dropdown.lua
 Widgets\Controls\EditBox.lua
 

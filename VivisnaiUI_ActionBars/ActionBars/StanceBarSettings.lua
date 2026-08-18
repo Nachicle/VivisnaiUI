@@ -5,7 +5,7 @@ local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
 local Settings = VivisnaiUI.Settings
 local Widgets = VivisnaiUI.Widgets
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
 local contentFrame
 local root
@@ -53,7 +53,7 @@ Render = function(mountRoot, panel)
 
     -- ============================ Layout ===========================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["section_layout"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["section_layout"], 12, Colors.textAccent)
 
     -- Orientation: switching resets growth to that orientation's default and
     -- re-renders so the growth dropdown + contextual labels update.
@@ -92,7 +92,7 @@ Render = function(mountRoot, panel)
 
     -- ============================= Size ============================
     Widgets:CreateSectionLine(root)
-    Widgets:CreateLabel(root, L["section_size"], 12, C.textAccent)
+    Widgets:CreateLabel(root, L["section_size"], 12, Colors.textAccent)
 
     Widgets:CreateLabel(root, L["button_width"])
     Widgets:CreateSlider(root, 16, 64, c.buttonSize, function(v) c.buttonSize = v; Apply() end, 320)

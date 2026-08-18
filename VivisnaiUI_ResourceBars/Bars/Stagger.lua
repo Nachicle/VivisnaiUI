@@ -4,11 +4,11 @@
 
 local VivisnaiUI = _G["VivisnaiUI"]
 local RB = VivisnaiUI.ResourceBars
-local C = VivisnaiUI.Colors
+local Colors = VivisnaiUI.Colors
 
-local COLOR_LOW  = C.HexToColor("#4DCC4D")
-local COLOR_MID  = C.HexToColor("#E6CC33")
-local COLOR_HIGH = C.HexToColor("#E63333")
+local COLOR_LOW  = Colors:HexToColor("#4DCC4D")
+local COLOR_MID  = Colors:HexToColor("#E6CC33")
+local COLOR_HIGH = Colors:HexToColor("#E63333")
 
 RB:RegisterBar({
     id    = "stagger",
@@ -20,9 +20,12 @@ RB:RegisterBar({
         esES = { ["stagger"] = "Estabilización" },
     },
 
-    defaults = { show = true, height = 8, showText = true },
+    -- `weight` is this bar's share of the stack height, relative to the other bars.
+    defaults = { show = true, weight = 8, showText = true },
 
-    settings = { heightMin = 4, heightMax = 24, hasText = true },
+    settings = { hasText = true },
+
+    color = COLOR_LOW,
 
     IsAvailable = function(self, ctx)
         return ctx.class == "MONK" and ctx.specIndex == 1

@@ -50,6 +50,51 @@ local function TextFormatDropdown(L, current, onPick)
     end)
 end
 
+-- ============================================================
+-- Distribution: how the frame's total height is split between the two bars.
+-- Weights are relative, so the slider's percentages go straight into them. Only
+-- worth showing when there are two bars to share it -- with the power bar hidden
+-- the health bar takes the whole height and there is nothing to distribute.
+-- ============================================================
+local DIST_W       = 350
+local DIST_H       = 30
+local DIST_MIN_PCT = 5 -- floor per bar, so neither segment stops being grabbable
+
+local HEALTH_COLOR = { 0.20, 0.70, 0.25 }
+local POWER_COLOR  = { 0.25, 0.42, 0.90 }
+
+local function RenderDistribution(L, uc)
+    if uc.showPower == false then return end
+
+    local hw = (type(uc.healthWeight) == "number" and uc.healthWeight > 0) and uc.healthWeight or 26
+    local pw = (type(uc.powerWeight) == "number" and uc.powerWeight > 0) and uc.powerWeight or 6
+    local healthPct = math.floor(hw / (hw + pw) * 100 + 0.5)
+
+    Widgets:CreateLabel(root, L["distribution"])
+
+    local pctLabels = {}
+    Widgets:CreateDistributionSlider(root, {
+        { label = L["health_bar"], value = healthPct,       color = HEALTH_COLOR },
+        { label = L["power_bar"],  value = 100 - healthPct, color = POWER_COLOR },
+    }, function(values)
+        uc.healthWeight, uc.powerWeight = values[1], values[2]
+        for i = 1, 2 do
+            if pctLabels[i] then pctLabels[i]:SetText(values[i] .. "%") end
+        end
+        Apply()
+    end, DIST_W, DIST_H, DIST_MIN_PCT)
+
+    local legend = {
+        { L["health_bar"], healthPct, HEALTH_COLOR },
+        { L["power_bar"], 100 - healthPct, POWER_COLOR },
+    }
+    for i, entry in ipairs(legend) do
+        local row = Widgets:CreateHLayout(root, 8)
+        Widgets:CreateLabel(row, entry[1], 12, entry[3])
+        pctLabels[i] = Widgets:CreateLabel(row, entry[2] .. "%")
+    end
+end
+
 Render = function(mountRoot, panel, anchorId)
     root = mountRoot or root
     if panel then contentFrame = panel.content end
@@ -87,8 +132,19 @@ Render = function(mountRoot, panel, anchorId)
     Widgets:CreateLabel(root, L["width"])
     Widgets:CreateSlider(root, 80, 400, uc.width, function(v) uc.width = v; Apply() end, 320)
 
+    -- One height for the whole frame, spacing included; the bars divide it below.
+    -- Frames that equalise their height with their anchor take it from there
+    -- instead, and this slider stops having an effect (hence the hint).
+    Widgets:CreateLabel(root, L["total_height"])
+    Widgets:CreateSlider(root, 8, 120, uc.height, function(v) uc.height = v; Apply() end, 320)
+    if VivisnaiUI.Anchors:MatchAxisForDesc(uc) == "H" and uc.matchSize then
+        Widgets:CreateParagraph(root, L["height_matched_hint"], 320)
+    end
+
     Widgets:CreateLabel(root, L["spacing"])
     Widgets:CreateSlider(root, 0, 10, uc.spacing, function(v) uc.spacing = v; Apply() end, 320)
+
+    RenderDistribution(L, uc)
 
     -- ============================== Unit name ==============================
     Widgets:CreateSectionLine(root)
@@ -130,9 +186,8 @@ Render = function(mountRoot, panel, anchorId)
     Widgets:CreateSectionLine(root)
     Widgets:CreateLabel(root, L["health_bar"], 12, Colors.textAccent)
 
-    Widgets:CreateLabel(root, L["health_height"])
-    Widgets:CreateSlider(root, 10, 50, uc.healthHeight, function(v) uc.healthHeight = v; Apply() end, 320)
-
+    -- No height here: it comes out of the frame's total, via the distribution
+    -- slider in the Layout section above.
     local chRow = Widgets:CreateHLayout(root, 10)
     Widgets:CreateLabel(chRow, L["color_health_by_class"])
     Widgets:CreateToggleSwitch(chRow, uc.classColorHealth, function(on) uc.classColorHealth = on; Apply() end)
@@ -143,10 +198,13 @@ Render = function(mountRoot, panel, anchorId)
 
     local pwRow = Widgets:CreateHLayout(root, 10)
     Widgets:CreateLabel(pwRow, L["show_power_bar"])
-    Widgets:CreateToggleSwitch(pwRow, uc.showPower ~= false, function(on) uc.showPower = on; Apply() end)
-
-    Widgets:CreateLabel(root, L["power_height"])
-    Widgets:CreateSlider(root, 2, 20, uc.powerHeight, function(v) uc.powerHeight = v; Apply() end, 320)
+    -- Toggling this changes what the height is shared between, so re-render the
+    -- panel: the distribution slider above appears/disappears with the power bar.
+    Widgets:CreateToggleSwitch(pwRow, uc.showPower ~= false, function(on)
+        uc.showPower = on
+        Apply()
+        Render()
+    end)
 
     -- ============================== Role icon ==============================
     -- Only ever shows on the player frame (see UnitFrames.lua:LayoutName).

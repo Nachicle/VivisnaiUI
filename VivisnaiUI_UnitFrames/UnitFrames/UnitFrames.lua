@@ -45,8 +45,15 @@ local FLAT = "Interface/Buttons/WHITE8X8"
 -- shared "global style" section).
 local UNIT_STYLE_DEFAULTS = {
     width             = 200,
-    healthHeight      = 26,
-    powerHeight       = 6,
+    -- Height of the WHOLE frame, spacing included. The health and power bars share
+    -- it in proportion to their weights (see ResolveHeights), so the frame occupies
+    -- exactly this much whether or not the power bar is showing -- which is what
+    -- lets it equalise cleanly with a matchSize anchor.
+    height            = 34,
+    -- Relative shares, NOT percentages: they are normalised over the bars actually
+    -- visible, so hiding the power bar just gives the health bar everything.
+    healthWeight      = 26,
+    powerWeight       = 6,
     spacing           = 2,
     classColorHealth  = true,         -- color health by unit class/reaction
     healthTextFormat  = "VALUE",      -- VALUE | PERCENT | BOTH
@@ -55,7 +62,7 @@ local UNIT_STYLE_DEFAULTS = {
     showLeaderIcon    = true,         -- leader crown (player frame only, when leading)
     leaderIconSize    = 14,
     showRaidMarker    = true,         -- raid target marker (skull/cross/...)
-    -- No size setting: it's derived from healthHeight in StyleFrame (80%, square).
+    -- No size setting: it's derived from the health bar's height (80%, square).
     -- LEFT | RIGHT: which side of the NAME the marker sits on. Deliberately NOT
     -- the old `raidMarkerSide`: that key meant "which edge inside the bar", and a
     -- profile saved under the old meaning would be read as the opposite side here.
@@ -106,26 +113,26 @@ UF.DEFAULTS = {
     units = {
         player = UnitDefaults({
             showPower = false, mirror = false, raidMarkerNameSide = "RIGHT",
-            width = 256, healthHeight = 33, powerHeight = 3, spacing = 0,
-            nameFontSize = 22, healthFontSize = 22, nameOffsetY = 27,
+            width = 256, height = 33, healthWeight = 33, powerWeight = 3, spacing = 0,
+            nameFontSize = 22, healthFontSize = 22,
             -- Bigger "zZz"/combat mark, nudged clear of the wider name.
             restIconSize = 23, restOffsetX = 17,
-            anchorTo = "ResourceBars:frame", anchor = "RIGHT", relativePoint = "LEFT",
-            x = -20, y = 0,
+            anchorTo = "ResourceBars:frame", anchor = "TOPRIGHT", relativePoint = "TOPLEFT",
+            x = -20, y = -0.5,
         }),
         target = UnitDefaults({
             showPower = true, mirror = true,
-            width = 256, healthHeight = 33,
-            nameFontSize = 22, healthFontSize = 22, nameOffsetY = 26,
-            anchorTo = "ResourceBars:frame", anchor = "LEFT", relativePoint = "RIGHT",
-            x = 20, y = -0.5,
+            width = 256, height = 39, healthWeight = 33,
+            nameFontSize = 22, healthFontSize = 22,
+            anchorTo = "ResourceBars:frame", anchor = "TOPLEFT", relativePoint = "TOPRIGHT",
+            x = 20, y = 0,
         }),
         -- Target of target: small frame riding off the target's right edge. Has no
         -- reliable value events, so it's polled (see RegisterEvents). Bar only --
         -- the health number is off, there's no room for it at this width.
         targettarget = UnitDefaults({
             showPower = true, mirror = true, showHealthText = false,
-            width = 140, healthHeight = 24,
+            width = 140, height = 32, healthWeight = 24,
             anchorTo = "UnitFrames:target", anchor = "LEFT", relativePoint = "RIGHT",
             x = 8, y = 0,
         }),
@@ -133,7 +140,7 @@ UF.DEFAULTS = {
         -- sized down so it reads as secondary to it.
         focus = UnitDefaults({
             showPower = true, mirror = true,
-            width = 170, healthHeight = 22, powerHeight = 5,
+            width = 170, height = 29, healthWeight = 22, powerWeight = 5,
             nameFontSize = 10, healthFontSize = 10,
             anchorTo = "UnitFrames:target", anchor = "BOTTOMRIGHT", relativePoint = "TOPRIGHT",
             x = 0, y = 23.5,
@@ -143,7 +150,7 @@ UF.DEFAULTS = {
         -- frame. No power bar, no health number, name pulled up over the strip.
         pet = UnitDefaults({
             showPower = false, mirror = true, showHealthText = false,
-            width = 170, healthHeight = 10, powerHeight = 5,
+            width = 170, height = 10, healthWeight = 10, powerWeight = 5,
             nameFontSize = 12, healthFontSize = 10, nameOffsetY = -13,
             anchorTo = "UnitFrames:player", anchor = "TOP", relativePoint = "BOTTOM",
             matchSize = true, x = 0.5, y = -6,
@@ -156,6 +163,64 @@ function UF:RegisterDefaults()
 end
 
 local function cfg() return VivisnaiUI:GetProfile().unitFrames end
+
+-- ============================================================
+-- Heights
+-- ============================================================
+-- A frame owns ONE height; the bars inside divide it. Returns the frame total and
+-- the two bar heights, all whole numbers adding up exactly (total = health +
+-- spacing + power, or total = health with the power bar hidden).
+--
+-- `matched` is the height a matchSize anchor imposes, when there is one. It has to
+-- be resolved BEFORE this, not applied after: SetHeight'ing the frame once the bars
+-- are already sized only stretches the box and leaves them floating inside it.
+local MIN_BAR = 1
+
+local function Weight(v, fallback)
+    if type(v) ~= "number" or v <= 0 then return fallback end
+    return v
+end
+
+function UF:ResolveHeights(uc, matched)
+    local total     = matched or uc.height or 34
+    local showPower = uc.showPower ~= false
+    if not showPower then
+        return math.max(total, MIN_BAR), math.max(total, MIN_BAR), 0
+    end
+
+    local spacing = uc.spacing or 0
+    local avail   = total - spacing
+    if avail < MIN_BAR * 2 then avail = MIN_BAR * 2 end
+
+    local hw, pw = Weight(uc.healthWeight, 26), Weight(uc.powerWeight, 6)
+    local healthH = math.floor(avail * hw / (hw + pw) + 0.5)
+    -- Clamp both ways, then take the power bar from the remainder, so rounding can
+    -- never make the pair miss the total.
+    if healthH < MIN_BAR then healthH = MIN_BAR end
+    if healthH > avail - MIN_BAR then healthH = avail - MIN_BAR end
+    return avail + spacing, healthH, avail - healthH
+end
+
+-- Each bar used to carry its own pixel height; a frame now has one total that the
+-- bars share by weight. Convert an old profile in place the first time we see it:
+-- weights being relative, reusing the old pixel heights reproduces the previous
+-- proportions exactly, and what the bars used to add up to becomes the frame
+-- height. A no-op once no unit has a `healthHeight` left, which is the case for
+-- anything written by this version.
+function UF:MigrateLegacyHeights()
+    local c = cfg()
+    if not c or not c.units then return end
+    for _, uc in pairs(c.units) do
+        if type(uc.healthHeight) == "number" then
+            local powerH = (type(uc.powerHeight) == "number") and uc.powerHeight or 6
+            uc.healthWeight = uc.healthHeight
+            uc.powerWeight  = powerH
+            uc.height = uc.healthHeight
+                + ((uc.showPower ~= false) and ((uc.spacing or 0) + powerH) or 0)
+            uc.healthHeight, uc.powerHeight = nil, nil
+        end
+    end
+end
 
 -- ============================================================
 -- Colours
@@ -432,7 +497,8 @@ end
 -- Icon size (square) as a multiple of the NAME's font size, since the marker sits
 -- beside the name and should read as part of that line -- keyed to the bar height
 -- instead, two units with identical text ended up with visibly different icons
--- whenever their healthHeight differed. This is the single knob for bigger/smaller.
+-- whenever their health bars differed in height. This is the single knob for
+-- bigger/smaller.
 local RAID_MARKER_FONT_SCALE = 1
 -- All 8 icons live in one 4x4 atlas; index 1-8 maps to a quarter-by-quarter cell.
 -- Custom sheet replacing Blizzard's "Interface\TargetingFrame\UI-RaidTargetingIcons".
@@ -660,6 +726,10 @@ function UF:LayoutName(f, uc)
     local mirror = uc.mirror == true
     local ox, oy = uc.nameOffsetX or 0, uc.nameOffsetY or 0
     local showName = uc.showName ~= false
+    -- Everything that caps itself to the bar measures against the height StyleFrame
+    -- actually applied (it can come from a matchSize anchor, not just the config).
+    -- UpdateUnit calls us too, so fall back for the first pass before any style.
+    local barH = f._healthHeight or uc.height or 26
 
     -- Group Frames' test mode (if that subaddon is present) lets us preview the
     -- icon while solo, using the active-spec role -- mirrors its fake roster.
@@ -685,9 +755,9 @@ function UF:LayoutName(f, uc)
         -- UnitIsGroupLeader joined the secret-when-identity-is-secret list in 12.1;
         -- `and`-ing a secret into this chain would raise on the truthiness test.
         and (testActive or (IsInGroup() and Observable(UnitIsGroupLeader("player")) == true))
-    local leaderSize = math.max(8, math.min(uc.leaderIconSize or 14, uc.healthHeight - 2))
+    local leaderSize = math.max(8, math.min(uc.leaderIconSize or 14, barH - 2))
 
-    local iconSize = math.max(8, math.min(uc.roleIconSize or 16, uc.healthHeight - 2))
+    local iconSize = math.max(8, math.min(uc.roleIconSize or 16, barH - 2))
     local reserve  = (roleTex and (iconSize + 3) or 0) + (showLeader and (leaderSize + 3) or 0)
     local nameW    = uc.width * NAME_WIDTH_FRAC - reserve
 
@@ -696,11 +766,17 @@ function UF:LayoutName(f, uc)
     -- the box once it has to be truncated); nameW is the budget it fits against.
     f.roleIcon:ClearAllPoints()
     f.roleIcon:SetSize(iconSize, iconSize)
+    -- The name sits ABOVE the bar: its BOTTOM edge on the bar's TOP edge, so at
+    -- offset 0 it rests directly on top of it and nameOffsetY nudges from there.
+    -- Two things fall out of anchoring it this way rather than centring it in the
+    -- bar: a taller bar no longer drags the name down into the fill (the top edge
+    -- is a fixed reference), and the name's own text height stops entering into it
+    -- -- the box grows upwards, away from the bar, instead of across the anchor.
     if mirror then
-        f.name:SetPoint("RIGHT", f.health, "RIGHT", -4 + ox, oy)
+        f.name:SetPoint("BOTTOMRIGHT", f.health, "TOPRIGHT", -4 + ox, oy)
         f.name:SetJustifyH("RIGHT")
     else
-        f.name:SetPoint("LEFT", f.health, "LEFT", 4 + reserve + ox, oy)
+        f.name:SetPoint("BOTTOMLEFT", f.health, "TOPLEFT", 4 + reserve + ox, oy)
         f.name:SetJustifyH("LEFT")
     end
 
@@ -751,7 +827,7 @@ function UF:LayoutName(f, uc)
     -- icon) so a large font can't push the icon outside the frame it lives in.
     local ms = math.max(8, math.min(
         math.floor(uc.nameFontSize * RAID_MARKER_FONT_SCALE + 0.5),
-        uc.healthHeight - 2))
+        barH - 2))
     f.raidMarker:ClearAllPoints()
     f.raidMarker:SetSize(ms, ms)
     -- Same reasoning as the role icon above: with the name hidden there is nothing
@@ -780,25 +856,36 @@ function UF:LayoutName(f, uc)
     end
 end
 
--- Size the bars and apply font/border style to one frame. When the power bar is
--- hidden the frame shrinks and the health bar takes the whole height. Every
--- value comes from this unit's OWN config (uc) -- units don't share style.
+-- Size the bars and apply font/border style to one frame. The frame owns one
+-- height and the bars divide it; with the power bar hidden the health bar takes all
+-- of it. Every value comes from this unit's OWN config (uc) -- units don't share
+-- style.
+--
+-- The height is matched to the anchor target when this frame sits beside one with
+-- matchSize on (e.g. the player frame flanking the resource-bar stack). Resolved
+-- here, up front, because the bars are sized FROM it: ApplyPoint also applies the
+-- matched size, but that lands after the fact and would only resize the box,
+-- leaving the bars at their own height inside a taller frame.
 function UF:StyleFrame(f, uc)
     local showPower = uc.showPower ~= false
-    local total = uc.healthHeight + (showPower and (uc.spacing + uc.powerHeight) or 0)
+    local matched   = Anchors:ResolveMatchedHeight(f, uc, "UnitFrames:" .. f.unit)
+    local total, healthH, powerH = self:ResolveHeights(uc, matched)
     f:SetSize(uc.width, total)
 
     f.health:ClearAllPoints()
     f.health:SetPoint("TOPLEFT")
     f.health:SetPoint("TOPRIGHT")
-    f.health:SetHeight(uc.healthHeight)
+    f.health:SetHeight(healthH)
+    -- The icons that cap themselves to the bar (role, leader, raid marker) need the
+    -- RESOLVED height, which no longer exists in the config.
+    f._healthHeight = healthH
 
     f.power:SetShown(showPower)
     if showPower then
         f.power:ClearAllPoints()
         f.power:SetPoint("TOPLEFT", f.health, "BOTTOMLEFT", 0, -uc.spacing)
         f.power:SetPoint("TOPRIGHT", f.health, "BOTTOMRIGHT", 0, -uc.spacing)
-        f.power:SetHeight(uc.powerHeight)
+        f.power:SetHeight(powerH)
     end
 
     f.name:SetFont(Fonts:Bold(), uc.nameFontSize, "OUTLINE")
@@ -882,6 +969,7 @@ function UF:Layout()
         return
     end
     self._pendingLayout = nil
+    self:MigrateLegacyHeights()
     local c = cfg()
     for _, unit in ipairs(UNITS) do
         local f, uc = self.frames[unit], c.units[unit]
@@ -1110,6 +1198,9 @@ eventFrame:SetScript("OnEvent", function(self, event, addonName)
         self:UnregisterEvent("ADDON_LOADED")
         VivisnaiUI:RegisterModule("UnitFrames")
         UF:RegisterDefaults()
+        -- Before anything reads the config (Layout migrates too, but the settings
+        -- panel can be opened on a profile no Layout has touched yet).
+        UF:MigrateLegacyHeights()
 
         -- Build frames once the world is in. Creating SecureUnitButtons and
         -- setting their attributes is forbidden in combat, so if we entered the

@@ -10,8 +10,14 @@ VivisnaiUI:RegisterLocale("enUS", {
     ["stack"]                    = "Stack",
     ["section_layout"]           = "Layout",
     ["width"]                    = "Width",
+    ["total_height"]             = "Total height",
     ["spacing"]                  = "Spacing",
     ["font_size"]                = "Font size",
+
+    -- Distribution (how the total height is shared between the bars)
+    ["distribution"]             = "Distribution",
+    ["distribution_hint"]        = "Drag the separators to share the stack's total height between the bars you have shown.",
+    ["distribution_empty"]       = "No bars are shown right now.",
 
     -- Border
     ["border"]                   = "Border",
@@ -19,7 +25,6 @@ VivisnaiUI:RegisterLocale("enUS", {
 
     -- Generic per-bar controls (shared by every bar's settings section)
     ["show_bar"]                 = "Show bar",
-    ["height"]                   = "Height",
     ["pip_spacing"]              = "Pip spacing",
     ["show_text"]                = "Show text",
     ["text_format"]              = "Text format",

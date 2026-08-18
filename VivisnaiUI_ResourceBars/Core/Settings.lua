@@ -1,7 +1,10 @@
 -- VivisnaiUI_ResourceBars: configuration panel
--- Vertical tab list on the left (Stack + one tab per available bar) with ▲/▼
--- buttons to reorder the bars in the stack. Only the selected tab's controls
--- are shown below the list, mirroring the action-bar panel philosophy.
+-- Vertical tab list on the left (Stack, Distribution, and one tab per available
+-- bar) with ▲/▼ buttons to reorder the bars in the stack. Only the selected tab's
+-- controls are shown below the list, mirroring the action-bar panel philosophy.
+--
+-- Heights are not set per bar: the Stack tab sets the total height of the block and
+-- the Distribution tab shares it out between the bars that are currently shown.
 
 local ADDON_NAME = "VivisnaiUI"
 local VivisnaiUI = _G[ADDON_NAME]
@@ -33,6 +36,8 @@ local function SyncTitle(L)
     if not (win and win.titleText) then return end
     if selectedSection == "stack" then
         win.titleText:SetText(L["resource_bars"])
+    elseif selectedSection == "distribution" then
+        win.titleText:SetText(L["distribution"])
     else
         local def = RB.barsById[selectedSection]
         win.titleText:SetText(def and L[def.label] or L["resource_bars"])
@@ -48,11 +53,7 @@ local function GetAvailableBars()
         local ok, avail = pcall(def.IsAvailable, def, ctx)
         if ok and avail then available[#available + 1] = def end
     end
-    table.sort(available, function(a, b)
-        return (RB:BarConfig(a.id).order or a.order or 100)
-             < (RB:BarConfig(b.id).order or b.order or 100)
-    end)
-    return available
+    return RB:SortByOrder(available)
 end
 
 -- Swap the order of two adjacent bars in the profile and re-render.
@@ -83,7 +84,7 @@ end
 
 -- ============================================================
 -- Tab list
--- Stack tab: single full-width button (no arrows — it can't be reordered).
+-- Stack/Distribution tabs: full-width buttons (no arrows — nothing to reorder).
 -- Bar tabs:  [label button][▲][▼] in a horizontal row.
 -- TAB_BTN_W + 2 × ARROW_GAP + 2 × ARROW_W = total row width = STACK_W.
 -- ============================================================
@@ -99,6 +100,13 @@ local function RenderTabList(L, available)
         Render()
     end, STACK_W, 22)
     stackBtn:SetActive(selectedSection == "stack")
+
+    -- Distribution tab
+    local distBtn = Widgets:CreateButton(root, L["distribution"], function()
+        selectedSection = "distribution"
+        Render()
+    end, STACK_W, 22)
+    distBtn:SetActive(selectedSection == "distribution")
 
     -- Bar tabs
     for i, def in ipairs(available) do
@@ -126,6 +134,11 @@ end
 local function RenderStack(L, c)
     Widgets:CreateLabel(root, L["section_layout"], 12, Colors.textAccent)
 
+    -- Height of the whole block, spacing included. How it is shared out between the
+    -- individual bars is the Distribution tab's job.
+    Widgets:CreateLabel(root, L["total_height"])
+    Widgets:CreateSlider(root, 10, 200, c.height, function(v) c.height = v; Apply() end, 320)
+
     if not c.matchSize then
         Widgets:CreateLabel(root, L["width"])
         Widgets:CreateSlider(root, 80, 400, c.width, function(v) c.width = v; Apply() end, 320)
@@ -144,6 +157,69 @@ local function RenderStack(L, c)
     Widgets:CreateSlider(root, 0, 6, c.borderSize, function(v) c.borderSize = v; Apply() end, 320)
 end
 
+-- ============================================================
+-- Distribution: how the stack's total height is shared between the bars that are
+-- actually on screen. Weights are relative, so writing the slider's percentages
+-- straight into them is exactly right -- and a hidden bar keeps the weight it had,
+-- to be re-normalised against the others if it is switched back on.
+-- ============================================================
+local DIST_W       = STACK_W
+local DIST_H       = 30
+local DIST_MIN_PCT = 3 -- floor per bar, so a segment always stays grabbable
+
+-- The visible bars' weights as whole percentages adding up to 100. Rounds the
+-- cumulative edges rather than each share, so the rounding error can't accumulate.
+local function Percentages(visible)
+    local sum = 0
+    for _, def in ipairs(visible) do sum = sum + RB:BarWeight(def.id) end
+
+    local pcts, acc, edge = {}, 0, 0
+    for i, def in ipairs(visible) do
+        acc = acc + RB:BarWeight(def.id) / sum
+        local next_edge = math.floor(acc * 100 + 0.5)
+        pcts[i] = next_edge - edge
+        edge = next_edge
+    end
+    return pcts
+end
+
+local function RenderDistribution(L)
+    Widgets:CreateLabel(root, L["distribution"], 12, Colors.textAccent)
+    Widgets:CreateParagraph(root, L["distribution_hint"], DIST_W)
+
+    -- Straight from the layout engine, so the slider is showing exactly the bars the
+    -- stack is currently made of, in the order they are stacked in.
+    local visible = RB:VisibleBars()
+    if #visible == 0 then
+        Widgets:CreateLabel(root, L["distribution_empty"])
+        return
+    end
+
+    local pcts = Percentages(visible)
+    local segments = {}
+    for i, def in ipairs(visible) do
+        segments[i] = { label = L[def.label], value = pcts[i], color = RB:BarColor(def) }
+    end
+
+    -- Legend: the name→colour key for segments too narrow to be labelled, and the
+    -- readable percentage for all of them. Kept in sync during the drag.
+    local pctLabels = {}
+
+    Widgets:CreateDistributionSlider(root, segments, function(values)
+        for i, def in ipairs(visible) do
+            RB:BarConfig(def.id).weight = values[i]
+            if pctLabels[i] then pctLabels[i]:SetText(values[i] .. "%") end
+        end
+        Apply()
+    end, DIST_W, DIST_H, DIST_MIN_PCT)
+
+    for i, def in ipairs(visible) do
+        local row = Widgets:CreateHLayout(root, 8)
+        Widgets:CreateLabel(row, L[def.label], 12, RB:BarColor(def))
+        pctLabels[i] = Widgets:CreateLabel(row, pcts[i] .. "%")
+    end
+end
+
 local function RenderBar(L, def)
     local s  = def.settings or {}
     local bc = RB:BarConfig(def.id)
@@ -152,9 +228,7 @@ local function RenderBar(L, def)
     Widgets:CreateLabel(showRow, L["show_bar"])
     Widgets:CreateToggleSwitch(showRow, bc.show, function(on) bc.show = on; Apply() end)
 
-    Widgets:CreateLabel(root, L["height"])
-    Widgets:CreateSlider(root, s.heightMin or 4, s.heightMax or 40, bc.height,
-        function(v) bc.height = v; Apply() end, 320)
+    -- No height here: it comes out of the stack's total, via the Distribution tab.
 
     -- Pip bars (runes, combo points, ...) can space their cells independently.
     if s.hasPips then
@@ -203,7 +277,7 @@ Render = function(mountRoot, panel, anchorId)
     local available = GetAvailableBars()
 
     -- If the selected bar is no longer available (spec change), fall back to stack.
-    if selectedSection ~= "stack" then
+    if selectedSection ~= "stack" and selectedSection ~= "distribution" then
         local valid = false
         for _, def in ipairs(available) do
             if def.id == selectedSection then valid = true; break end
@@ -217,6 +291,8 @@ Render = function(mountRoot, panel, anchorId)
 
     if selectedSection == "stack" then
         RenderStack(L, c)
+    elseif selectedSection == "distribution" then
+        RenderDistribution(L)
     else
         local def = RB.barsById[selectedSection]
         if def then RenderBar(L, def) end

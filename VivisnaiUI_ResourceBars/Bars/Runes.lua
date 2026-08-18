@@ -27,9 +27,10 @@ RB:RegisterBar({
         esES = { ["runes"] = "Runas" },
     },
 
-    defaults = { show = true, height = 9, pipSpacing = 2 },
+    -- `weight` is this bar's share of the stack height, relative to the other bars.
+    defaults = { show = true, weight = 9, pipSpacing = 2 },
 
-    settings = { heightMin = 4, heightMax = 24, hasText = false, hasPips = true },
+    settings = { hasText = false, hasPips = true },
 
     -- Re-run on every structural refresh (PLAYER_SPECIALIZATION_CHANGED included),
     -- so the pip colour follows a spec swap without any extra event of our own.

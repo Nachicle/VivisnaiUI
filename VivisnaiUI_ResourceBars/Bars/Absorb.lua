@@ -30,9 +30,12 @@ RB:RegisterBar({
 
     -- Off by default: it's a niche bar (only meaningful for classes that carry a
     -- shield most of the time) and it duplicates what the health bar already hints at.
-    defaults = { show = false, height = 8, showText = true },
+    -- `weight` is this bar's share of the stack height, relative to the other bars.
+    defaults = { show = false, weight = 8, showText = true },
 
-    settings = { heightMin = 4, heightMax = 24, hasText = true },
+    settings = { hasText = true },
+
+    color = ABSORB_COLOR,
 
     IsAvailable = function(self, ctx)
         return true -- any class can have an absorb shield

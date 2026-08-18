@@ -10,8 +10,14 @@ VivisnaiUI:RegisterLocale("esES", {
     ["stack"]                    = "Pila",
     ["section_layout"]           = "Disposición",
     ["width"]                    = "Ancho",
+    ["total_height"]             = "Alto total",
     ["spacing"]                  = "Espaciado",
     ["font_size"]                = "Tamaño de fuente",
+
+    -- Distribución (cómo se reparte el alto total entre las barras)
+    ["distribution"]             = "Distribución",
+    ["distribution_hint"]        = "Arrastra los separadores para repartir el alto total de la pila entre las barras que tengas visibles.",
+    ["distribution_empty"]       = "Ahora mismo no hay ninguna barra visible.",
 
     -- Borde
     ["border"]                   = "Borde",
@@ -19,7 +25,6 @@ VivisnaiUI:RegisterLocale("esES", {
 
     -- Controles genéricos por barra (compartidos por la sección de cada barra)
     ["show_bar"]                 = "Mostrar barra",
-    ["height"]                   = "Alto",
     ["pip_spacing"]              = "Espaciado de píldoras",
     ["show_text"]                = "Mostrar texto",
     ["text_format"]              = "Formato del texto",

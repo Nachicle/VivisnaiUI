@@ -59,9 +59,10 @@ RB:RegisterBar({
         },
     },
 
-    defaults = { show = true, height = 8, pipSpacing = RB.DEFAULT_PIP_SPACING },
+    -- `weight` is this bar's share of the stack height, relative to the other bars.
+    defaults = { show = true, weight = 8, pipSpacing = RB.DEFAULT_PIP_SPACING },
 
-    settings = { heightMin = 4, heightMax = 24, hasText = false, hasPips = true, hint = "classpower_text_hint" },
+    settings = { hasText = false, hasPips = true, hint = "classpower_text_hint" },
 
     -- Available when the class has a pip resource the current spec actually uses.
     -- Monk's Chi is hidden for Brewmaster (spec 1), which uses stagger instead.

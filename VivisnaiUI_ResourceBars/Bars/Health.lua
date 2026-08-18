@@ -27,15 +27,24 @@ RB:RegisterBar({
         -- Off by default: the player unit frame already carries the health bar, so
         -- the stack would show it twice. Switch on for a bar-only setup.
         show       = false,
-        height     = 20,
+        weight     = 20, -- share of the stack height, relative to the other bars
         showText   = true,
         textFormat = "VALUE", -- VALUE | PERCENT | BOTH
         classColor = true,
     },
 
-    settings = { heightMin = 6, heightMax = 40, hasText = true, hasTextFormat = true },
+    settings = { hasText = true, hasTextFormat = true },
 
     IsAvailable = function() return true end,
+
+    -- Whatever the bar is actually tinted with, so the distribution slider matches.
+    PreviewColor = function(self, core)
+        if core:BarConfig(self.id).classColor then
+            local cc = RAID_CLASS_COLORS[core.playerClass]
+            if cc then return { cc.r, cc.g, cc.b } end
+        end
+        return DEFAULT_COLOR
+    end,
 
     Build = function(self, core, parent)
         self.frame = core:CreateBar(parent, true)

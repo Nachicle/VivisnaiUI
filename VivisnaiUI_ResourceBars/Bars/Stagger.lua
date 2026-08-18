@@ -20,9 +20,12 @@ RB:RegisterBar({
         esES = { ["stagger"] = "Estabilización" },
     },
 
-    defaults = { show = true, height = 8, showText = true },
+    -- `weight` is this bar's share of the stack height, relative to the other bars.
+    defaults = { show = true, weight = 8, showText = true },
 
-    settings = { heightMin = 4, heightMax = 24, hasText = true },
+    settings = { hasText = true },
+
+    color = COLOR_LOW,
 
     IsAvailable = function(self, ctx)
         return ctx.class == "MONK" and ctx.specIndex == 1

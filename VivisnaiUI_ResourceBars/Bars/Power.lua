@@ -33,14 +33,19 @@ RB:RegisterBar({
 
     defaults = {
         show       = true,
-        height     = 23,
+        weight     = 23, -- share of the stack height, relative to the other bars
         showText   = true,
         textFormat = "VALUE",
     },
 
-    settings = { heightMin = 4, heightMax = 30, hasText = true, hasTextFormat = true },
+    settings = { hasText = true, hasTextFormat = true },
 
     IsAvailable = function() return true end,
+
+    -- Follows the active power type, like the bar itself.
+    PreviewColor = function()
+        return POWER_COLORS[UnitPowerType("player")] or FALLBACK
+    end,
 
     Build = function(self, core, parent)
         self.frame = core:CreateBar(parent, true)

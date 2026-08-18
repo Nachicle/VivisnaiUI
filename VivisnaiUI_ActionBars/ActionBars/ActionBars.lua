@@ -1419,14 +1419,14 @@ function ActionBars:CreateActionButton(bar, actionID, posX, posY, config)
 
     -- Count text (stacks / charges) â€” cyan tinted
     local countText = button:CreateFontString(nil, "OVERLAY")
-    countText:SetFont(Fonts:Regular(), countFontSize, "OUTLINE")
+    countText:SetFont(Fonts:Bold(), countFontSize, "OUTLINE")
     countText:SetPoint("BOTTOMRIGHT", button, "BOTTOMRIGHT", -pad - 1, pad + 1)
     countText:SetTextColor(unpack(Colors.White))
     countText:SetText("")
 
     -- Keybind text â€” subtle with shadow for readability
     local keybindText = button:CreateFontString(nil, "OVERLAY")
-    keybindText:SetFont(Fonts:Regular(), keybindFontSize, "OUTLINE")
+    keybindText:SetFont(Fonts:Bold(), keybindFontSize, "OUTLINE")
     keybindText:SetPoint("TOPLEFT", button, "TOPLEFT", pad + 1, -pad - 1)
     keybindText:SetTextColor(unpack(Colors.actionBtnKeybind))
     keybindText:SetShadowOffset(1, -1)

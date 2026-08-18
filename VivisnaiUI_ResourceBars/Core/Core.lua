@@ -294,7 +294,7 @@ function RB:CreateBar(parent, withText)
 
     if withText then
         local text = bar:CreateFontString(nil, "OVERLAY")
-        text:SetFont(Fonts:Regular(), 12, "OUTLINE")
+        text:SetFont(Fonts:Bold(), 12, "OUTLINE")
         text:SetPoint("CENTER")
         bar.text = text
     end
@@ -468,7 +468,7 @@ function RB:Layout()
         Border:SetSize(wgt, bs)
         Border:SetColor(wgt, r, g, b, 1)
         if wgt.text then
-            wgt.text:SetFont(Fonts:Regular(), c.fontSize, "OUTLINE")
+            wgt.text:SetFont(Fonts:Bold(), c.fontSize, "OUTLINE")
         end
     end
 

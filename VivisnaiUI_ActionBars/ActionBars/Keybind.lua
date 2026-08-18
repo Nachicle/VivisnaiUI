@@ -109,7 +109,7 @@ local function CreateOverlay(button)
     o.bg = bg
 
     local txt = o:CreateFontString(nil, "OVERLAY")
-    txt:SetFont(Fonts:Regular(), 11, "OUTLINE")
+    txt:SetFont(Fonts:Bold(), 11, "OUTLINE")
     txt:SetPoint("CENTER")
     txt:SetTextColor(unpack(Colors.White))
     o.txt = txt

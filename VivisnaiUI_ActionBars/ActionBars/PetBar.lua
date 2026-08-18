@@ -270,7 +270,7 @@ function PB:CreateButton(i)
     -- Keybind text (top-left), styled like the action buttons. Font size + text are
     -- set in Layout/UpdateKeybind (size depends on the live button dimensions).
     local kb = b:CreateFontString(nil, "OVERLAY")
-    kb:SetFont(Fonts:Regular(), 9, "OUTLINE") -- default; Layout rescales to button
+    kb:SetFont(Fonts:Bold(), 9, "OUTLINE") -- default; Layout rescales to button
     kb:SetPoint("TOPLEFT", b, "TOPLEFT", 3, -3)
     kb:SetTextColor(unpack(Colors.actionBtnKeybind or { 0.8, 0.8, 0.8, 1 }))
     kb:SetShadowOffset(1, -1)
@@ -442,7 +442,7 @@ function PB:Layout()
         b:SetSize(w, h)
         CropIcon(b.icon, w, h)
         if b.keybindText then
-            b.keybindText:SetFont(Fonts:Regular(), kf, "OUTLINE")
+            b.keybindText:SetFont(Fonts:Bold(), kf, "OUTLINE")
             self:UpdateKeybind(b)
         end
         local x, y = AB:GetGridPosition(i, n, bpr, gridCfg)

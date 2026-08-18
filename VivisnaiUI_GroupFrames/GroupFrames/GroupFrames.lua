@@ -178,7 +178,7 @@ local NAME_SHRINK_FLOOR_FRAC = 0.8
 -- Shared with UnitFrames via the core so a member's name resolves to the same
 -- font in both.
 local function FontForName(name)
-    return Fonts:Regular()
+    return Fonts:Bold()
 end
 
 local function FloorNameSize(baseSize)
@@ -387,10 +387,10 @@ local function BuildVisuals(frame)
 
     frame.name = frame.health:CreateFontString(nil, "OVERLAY")
     frame.name:SetWordWrap(false)
-    frame.name:SetFont(Fonts:Regular(), 11, "OUTLINE")
+    frame.name:SetFont(Fonts:Bold(), 11, "OUTLINE")
 
     frame.healthText = frame.health:CreateFontString(nil, "OVERLAY")
-    frame.healthText:SetFont(Fonts:Regular(), 11, "OUTLINE")
+    frame.healthText:SetFont(Fonts:Bold(), 11, "OUTLINE")
 end
 
 -- Build our visual layer onto a secure header child (once, out of combat).
@@ -508,14 +508,14 @@ local function StyleButton(button, c)
 
     local nameIndent = showRole and (3 + iconSize + 2) or 3
     button.nameIndent = nameIndent
-    button.name:SetFont(Fonts:Regular(), c.fontSize, "OUTLINE")
+    button.name:SetFont(Fonts:Bold(), c.fontSize, "OUTLINE")
     button.name:ClearAllPoints()
     button.name:SetPoint("TOPLEFT", button.health, "TOPLEFT", nameIndent, -2)
     button.name:SetJustifyH("LEFT")
     button.nameBaseSize = c.fontSize
     ApplyNameExtent(button, c, button.leaderIcon:IsShown())
 
-    button.healthText:SetFont(Fonts:Regular(), c.fontSize, "OUTLINE")
+    button.healthText:SetFont(Fonts:Bold(), c.fontSize, "OUTLINE")
     button.healthText:ClearAllPoints()
     button.healthText:SetPoint("BOTTOMRIGHT", button.health, "BOTTOMRIGHT", -3, 2)
     button.healthText:SetJustifyH("RIGHT")
